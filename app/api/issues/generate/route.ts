@@ -15,10 +15,9 @@ type TokenUsage = {
 
 const ISSUE_GENERATION_TIMEOUT_MS = 120_000;
 
-function getKoreaYesterday() {
+function getKoreaToday() {
   const now = new Date();
   const koreaNow = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
-  koreaNow.setDate(koreaNow.getDate() - 1);
 
   const year = koreaNow.getFullYear();
   const month = String(koreaNow.getMonth() + 1).padStart(2, "0");
@@ -260,22 +259,24 @@ function emphasizePost(text: string) {
 
 export async function POST(request: Request) {
   const body = (await request.json()) as IssueGenerateRequest;
-  const yesterday = getKoreaYesterday();
+  const targetDate = getKoreaToday();
 
   if (!process.env.OPENAI_API_KEY) {
     return NextResponse.json({ error: "OPENAI_API_KEY가 필요합니다." }, { status: 400 });
   }
 
   const prompt = [
-    `Target date: ${yesterday} in Korea.`,
+    `Target date: ${targetDate} in Korea.`,
     `Optional focus: ${body.focus?.trim() || "none"}`,
     `Topics to avoid: ${body.avoid?.trim() || "none"}`,
     "",
     "Task:",
-    "1. Search the web for Korean issues, news, entertainment, policy, economy, tech, lifestyle, and social topics that were discussed on the target date.",
-    "2. Choose one issue that is likely to get good search traffic from Korean readers today.",
+    "1. Search the web for Korean issues, news, entertainment, policy, economy, tech, lifestyle, and social topics that were actively discussed on the target date.",
+    "2. Choose one issue that already has meaningful attention today and is likely to keep search demand tomorrow.",
     "3. Do not choose harmful speculation, graphic crime, private-person gossip, or unverified rumors.",
-    "4. Write two original Korean blog posts about the selected issue.",
+    "4. Prefer issues with a clear next-day hook, such as scheduled announcements, follow-up reactions, policy/business impact, market movement, broadcast/event continuation, or unresolved public questions.",
+    "5. Write two original Korean blog posts about the selected issue.",
+    "6. Do not claim that tomorrow's events are confirmed unless they are already scheduled or officially announced. Frame uncertain points as outlook, expected follow-up, or things to watch.",
     "",
     "Blog-writer issues style:",
     "- Combine informational SEO structure, Tistory search-oriented organization, and a natural Naver Blog tone.",
@@ -340,7 +341,7 @@ export async function POST(request: Request) {
         tools: [{ type: "web_search" }],
         tool_choice: "auto",
         instructions:
-          "You are a Korean trend editor and blog strategist. Use web search to identify yesterday's Korean issues with likely search demand. Write original blog posts without copying news text. Avoid unverified claims and do not include source URLs in the final posts.",
+          "You are a Korean trend editor and blog strategist. Use web search to identify today's Korean issues that are likely to keep search demand tomorrow. Write original blog posts without copying news text. Clearly separate confirmed facts from outlook. Avoid unverified claims and do not include source URLs in the final posts.",
         input: prompt,
         max_output_tokens: 6500
       })
@@ -382,7 +383,8 @@ export async function POST(request: Request) {
       ...payload,
       naverPost: appendAffiliateBlock(emphasizePost(cleanPost(payload.naverPost)), affiliateBlock),
       tistoryPost: appendAffiliateBlock(emphasizePost(cleanPost(payload.tistoryPost)), affiliateBlock),
-      targetDate: yesterday,
+      targetDate,
+      issueMode: "today-forward",
       usage: extractUsage(data)
     });
   } catch {
