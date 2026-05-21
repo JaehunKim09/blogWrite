@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env
+.env*.local
+.auto-issue-scheduler
+.coupang-partners-browser
+.naver-browser
+.tistory-browser
+public/generated
+*.log
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
