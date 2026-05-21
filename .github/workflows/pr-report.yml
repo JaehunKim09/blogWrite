@@ -1,0 +1,127 @@
+name: PR Change Report
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  report:
+    name: Generate PR report
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create or update PR report comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = "<!-- auto-pr-change-report -->";
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            const [files, commits] = await Promise.all([
+              github.paginate(github.rest.pulls.listFiles, {
+                owner,
+                repo,
+                pull_number,
+                per_page: 100,
+              }),
+              github.paginate(github.rest.pulls.listCommits, {
+                owner,
+                repo,
+                pull_number,
+                per_page: 100,
+              }),
+            ]);
+
+            const additions = files.reduce((sum, file) => sum + file.additions, 0);
+            const deletions = files.reduce((sum, file) => sum + file.deletions, 0);
+            const changed = files.length;
+
+            const statusLabels = {
+              added: "Added",
+              modified: "Modified",
+              removed: "Removed",
+              renamed: "Renamed",
+              copied: "Copied",
+              changed: "Changed",
+              unchanged: "Unchanged",
+            };
+
+            const byStatus = files.reduce((map, file) => {
+              map[file.status] = (map[file.status] || 0) + 1;
+              return map;
+            }, {});
+
+            const statusSummary = Object.entries(byStatus)
+              .map(([status, count]) => `${statusLabels[status] || status}: ${count}`)
+              .join(", ");
+
+            const fileLines = files
+              .slice(0, 40)
+              .map((file) => {
+                const status = statusLabels[file.status] || file.status;
+                return `| ${status} | \`${file.filename}\` | +${file.additions} / -${file.deletions} |`;
+              })
+              .join("\n");
+
+            const hiddenFileNote =
+              files.length > 40 ? `\n\n_Only the first 40 files are shown out of ${files.length} changed files._` : "";
+
+            const commitLines = commits
+              .slice(-10)
+              .map((commit) => {
+                const sha = commit.sha.slice(0, 7);
+                const message = commit.commit.message.split("\n")[0];
+                return `- \`${sha}\` ${message}`;
+              })
+              .join("\n");
+
+            const body = `${marker}
+            ## PR Change Report
+
+            ### Summary
+            - Changed files: ${changed}
+            - Additions: +${additions}
+            - Deletions: -${deletions}
+            - Change types: ${statusSummary || "None"}
+            - Commits: ${commits.length}
+
+            ### Changed Files
+            | Type | File | Lines |
+            | --- | --- | --- |
+            ${fileLines || "| None | - | - |"}${hiddenFileNote}
+
+            ### Recent Commits
+            ${commitLines || "- None"}
+
+            _This report is automatically updated whenever the PR is opened or changed._`;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: pull_number,
+              per_page: 100,
+            });
+
+            const previous = comments.find((comment) => comment.body?.includes(marker));
+
+            if (previous) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: previous.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pull_number,
+                body,
+              });
+            }
