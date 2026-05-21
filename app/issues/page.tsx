@@ -21,6 +21,7 @@ type IssueResult = {
   tistoryTitle: string;
   tistoryPost: string;
   targetDate: string;
+  issueMode?: "today-forward";
   usage?: {
     input_tokens?: number;
     output_tokens?: number;
@@ -92,7 +93,7 @@ export default function IssueWriterPage() {
       setImageUrl("");
       setImagePath("");
       setActive("naver");
-      setStatus(`${data.targetDate} 기준 이슈 글 생성 완료`);
+      setStatus(`${data.targetDate} 오늘 이슈 + 내일 지속 가능성 기준 글 생성 완료`);
     } catch (err) {
       setError(
         err instanceof DOMException && err.name === "AbortError"
