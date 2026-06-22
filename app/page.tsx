@@ -5,7 +5,7 @@ const workspaces = [
   {
     href: "/restaurant",
     label: "맛집 글쓰기",
-    description: "방문 메뉴, 키워드, 추가 조건을 바탕으로 네이버와 티스토리용 초안을 만듭니다.",
+    description: "방문 메뉴, 키워드, 추가 조건을 바탕으로 네이버와 Blogger용 초안을 만듭니다.",
     accent: "coral"
   },
   {

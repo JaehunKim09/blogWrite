@@ -20,8 +20,11 @@ type IssueResult = {
   naverPost: string;
   tistoryTitle: string;
   tistoryPost: string;
+  bloggerLabels: string[];
   targetDate: string;
   issueMode?: "today-forward";
+  savedMarkdownPath?: string;
+  savedMarkdownRelativePath?: string;
   usage?: {
     input_tokens?: number;
     output_tokens?: number;
@@ -33,17 +36,21 @@ type WriteResponse = {
   error?: string;
   filled?: boolean;
   loggedIn?: boolean;
+  ok?: boolean;
+  published?: boolean;
+  url?: string;
 };
 
-const ISSUE_GENERATION_TIMEOUT_MS = 130_000;
+// Keep the browser timeout slightly longer than the server's five-minute limit
+// so the API can return its specific timeout message to the UI.
+const ISSUE_GENERATION_TIMEOUT_MS = 310_000;
 
 export default function IssueWriterPage() {
   const [focus, setFocus] = useState("");
   const [avoid, setAvoid] = useState("정치적 갈등, 사건사고 자극적 내용, 확인되지 않은 루머");
   const [naverBlogId, setNaverBlogId] = useState("kknuhet");
-  const [tistoryBlogName, setTistoryBlogName] = useState("hoonistyload");
   const [result, setResult] = useState<IssueResult | null>(null);
-  const [active, setActive] = useState<"naver" | "tistory">("naver");
+  const [active, setActive] = useState<"naver" | "blogger">("naver");
   const [imageUrl, setImageUrl] = useState("");
   const [imagePath, setImagePath] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -160,10 +167,13 @@ export default function IssueWriterPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          contentType: "ISSUE",
           blogId: naverBlogId,
           title: result.naverTitle,
           body: result.naverPost,
-          imagePaths: imagePath ? [imagePath] : []
+          imagePaths: imagePath ? [imagePath] : [],
+          categoryName: "AI뉴스로드",
+          publish: true
         })
       });
       const data = (await response.json()) as WriteResponse;
@@ -182,35 +192,30 @@ export default function IssueWriterPage() {
     }
   }
 
-  async function handleTistoryWrite() {
+  async function handleBloggerWrite() {
     if (!result) return;
     setError("");
-    setStatus("티스토리 글쓰기 화면을 여는 중");
+    setStatus("Blogger에 글을 발행하는 중");
     setIsWriting(true);
 
     try {
-      const response = await fetch("/api/tistory/write", {
+      const response = await fetch("/api/blogger/write", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          blogName: tistoryBlogName,
+          contentType: "ISSUE",
           title: result.tistoryTitle,
           body: result.tistoryPost,
-          tags: extractHashtags(result.tistoryPost),
-          imagePaths: imagePath ? [imagePath] : []
+          tags: result.bloggerLabels,
+          publish: true
         })
       });
       const data = (await response.json()) as WriteResponse;
 
-      if (!response.ok) throw new Error(data.error ?? "티스토리 글쓰기에 실패했습니다.");
-      if (data.loggedIn === false) {
-        setStatus("티스토리 로그인이 필요합니다. 열린 브라우저에서 로그인한 뒤 다시 눌러주세요.");
-        return;
-      }
-
-      setStatus(data.filled ? "티스토리 글쓰기 입력을 시도했습니다." : "티스토리 글쓰기 화면을 열고 글을 복사했습니다.");
+      if (!response.ok) throw new Error(data.error ?? "Blogger 발행에 실패했습니다.");
+      setStatus(data.published ? "Blogger 발행을 완료했습니다." : "Blogger에 글을 저장했습니다.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "티스토리 글쓰기에 실패했습니다.");
+      setError(err instanceof Error ? err.message : "Blogger 발행에 실패했습니다.");
     } finally {
       setIsWriting(false);
     }
@@ -239,10 +244,10 @@ export default function IssueWriterPage() {
         actions={
           <>
             <SegmentButton type="button" active={active === "naver"} onClick={() => setActive("naver")}>
-              네이버용
+              네이버 한국어
             </SegmentButton>
-            <SegmentButton type="button" active={active === "tistory"} onClick={() => setActive("tistory")}>
-              티스토리용
+            <SegmentButton type="button" active={active === "blogger"} onClick={() => setActive("blogger")}>
+              Blogger English
             </SegmentButton>
             <Button type="button" onClick={handleCopy} disabled={!result}>
               복사
@@ -253,8 +258,8 @@ export default function IssueWriterPage() {
             <Button type="button" onClick={handleNaverWrite} disabled={!result || isWriting}>
               네이버 글쓰기
             </Button>
-            <Button type="button" onClick={handleTistoryWrite} disabled={!result || isWriting}>
-              티스토리 글쓰기
+            <Button type="button" onClick={handleBloggerWrite} disabled={!result || isWriting}>
+              Blogger 발행
             </Button>
           </>
         }
@@ -280,14 +285,6 @@ export default function IssueWriterPage() {
               <input id="naverBlogId" value={naverBlogId} onChange={(event) => setNaverBlogId(event.target.value)} />
             </Field>
 
-            <Field id="tistoryBlogName" label="티스토리 블로그 이름" required>
-              <input
-                id="tistoryBlogName"
-                value={tistoryBlogName}
-                onChange={(event) => setTistoryBlogName(event.target.value)}
-              />
-            </Field>
-
             <Button variant="primary" type="submit" disabled={isGenerating}>
               {isGenerating ? "생성 중..." : "오늘 이슈 글 생성"}
             </Button>
@@ -299,6 +296,7 @@ export default function IssueWriterPage() {
               <span className="card-kicker">선택 이슈</span>
               <h3>{result.selectedIssue}</h3>
               <p>{result.reason}</p>
+              {result.savedMarkdownRelativePath ? <p>Markdown 저장: {result.savedMarkdownRelativePath}</p> : null}
               {imageUrl ? <img className="issue-image" src={imageUrl} alt="AI 생성 이슈 썸네일" /> : null}
             </SummaryCard>
           ) : null}
@@ -335,10 +333,6 @@ function removeMarkdownTitle(markdown: string) {
   return markdown.trim();
 }
 
-function extractHashtags(text: string) {
-  const matches = text.match(/#[^\s#]+/g) ?? [];
-  return matches.map((tag) => tag.replace(/^#/, "")).filter(Boolean);
-}
 
 function renderDraft(markdown: string) {
   return markdown.split("\n").map((line, index) => {

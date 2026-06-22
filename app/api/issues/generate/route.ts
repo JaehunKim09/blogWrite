@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { removeSourceSections } from "../../../../lib/clean-post";
 import { createCoupangAffiliateBlock, pickCoupangKeyword } from "../../../../lib/coupang-partners";
+
+export const runtime = "nodejs";
 
 type IssueGenerateRequest = {
   focus?: string;
@@ -13,7 +17,8 @@ type TokenUsage = {
   total_tokens?: number;
 };
 
-const ISSUE_GENERATION_TIMEOUT_MS = 120_000;
+const ISSUE_GENERATION_TIMEOUT_MS = 300_000;
+const POST_ARCHIVE_DIR = "generated-posts";
 
 function getKoreaToday() {
   const now = new Date();
@@ -24,6 +29,34 @@ function getKoreaToday() {
   const day = String(koreaNow.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
+}
+
+function getKoreaTimestamp() {
+  const now = new Date();
+  const koreaNow = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+  const year = koreaNow.getFullYear();
+  const month = String(koreaNow.getMonth() + 1).padStart(2, "0");
+  const day = String(koreaNow.getDate()).padStart(2, "0");
+  const hours = String(koreaNow.getHours()).padStart(2, "0");
+  const minutes = String(koreaNow.getMinutes()).padStart(2, "0");
+  const seconds = String(koreaNow.getSeconds()).padStart(2, "0");
+
+  return {
+    date: `${year}-${month}-${day}`,
+    stamp: `${year}-${month}-${day}-${hours}${minutes}${seconds}`
+  };
+}
+
+function slugifyFilename(value: string) {
+  const slug = value
+    .normalize("NFKC")
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 70);
+
+  return slug || "issue-post";
 }
 
 function extractOutputText(response: unknown): string {
@@ -117,6 +150,7 @@ function parseJsonPayload(text: string) {
     naverPost: string;
     tistoryTitle: string;
     tistoryPost: string;
+    bloggerLabels: string[];
   }>;
 
   const requiredKeys = ["selectedIssue", "reason", "naverTitle", "naverPost", "tistoryTitle", "tistoryPost"] as const;
@@ -127,13 +161,20 @@ function parseJsonPayload(text: string) {
     }
   }
 
-  return payload as {
-    selectedIssue: string;
-    reason: string;
-    naverTitle: string;
-    naverPost: string;
-    tistoryTitle: string;
-    tistoryPost: string;
+  if (!Array.isArray(payload.bloggerLabels)) {
+    throw new Error("Missing JSON field: bloggerLabels");
+  }
+
+  const bloggerLabels = [...new Set(payload.bloggerLabels.map((label) => String(label).replace(/^#/, "").trim()).filter(Boolean))].slice(0, 7);
+
+  return {
+    selectedIssue: payload.selectedIssue as string,
+    reason: payload.reason as string,
+    naverTitle: payload.naverTitle as string,
+    naverPost: payload.naverPost as string,
+    tistoryTitle: payload.tistoryTitle as string,
+    tistoryPost: payload.tistoryPost as string,
+    bloggerLabels
   };
 }
 
@@ -275,11 +316,11 @@ export async function POST(request: Request) {
     "2. Choose one issue that already has meaningful attention today and is likely to keep search demand tomorrow.",
     "3. Do not choose harmful speculation, graphic crime, private-person gossip, or unverified rumors.",
     "4. Prefer issues with a clear next-day hook, such as scheduled announcements, follow-up reactions, policy/business impact, market movement, broadcast/event continuation, or unresolved public questions.",
-    "5. Write two original Korean blog posts about the selected issue.",
+    "5. Write one original Korean Naver Blog post and one original English Blogger post about the selected issue.",
     "6. Do not claim that tomorrow's events are confirmed unless they are already scheduled or officially announced. Frame uncertain points as outlook, expected follow-up, or things to watch.",
     "",
     "Blog-writer issues style:",
-    "- Combine informational SEO structure, Tistory search-oriented organization, and a natural Naver Blog tone.",
+    "- Combine informational SEO structure, Blogger search-oriented organization, and a natural Naver Blog tone.",
     "- Answer why the issue is being searched within the first 3 to 5 sentences.",
     "- Structure the post around: what happened, background, key points, public reaction or impact, what to watch next, FAQ, and closing summary.",
     "- Clearly separate confirmed facts, reported claims, and interpretation.",
@@ -300,19 +341,23 @@ export async function POST(request: Request) {
     "- Use web research only internally for fact checking.",
     "- Add 8 to 15 relevant hashtags at the end without a heading.",
     "",
-    "Tistory version rules:",
+    "Blogger version rules:",
+    "- Write the title, body, section headings, and FAQ entirely in natural English.",
+    "- Adapt Korean names, institutions, policies, and cultural context with short explanations for international readers.",
     "- More search-oriented and structured than the Naver version.",
     "- Include background, key points, why it matters, and what to watch next.",
-    "- Prioritize Tistory-style search inflow with precise headings and direct answers.",
-    "- About 2500 to 3500 Korean characters.",
-    "- One sentence per line.",
+    "- Prioritize Google and Blogger search visibility with precise headings and direct answers.",
+    "- About 1000 to 1600 English words.",
+    "- Use short English paragraphs.",
     "- Use clear headings and short paragraphs.",
     "- Start with a 3-line quick summary block.",
-    "- Use check markers for 6 to 10 key section labels, like '✔ 핵심 쟁점'.",
+    "- Use clear English section headings instead of Korean check-marker labels.",
     "- Do not use Markdown bold syntax with **.",
     "- No source links, citations, media names, article names, reference section, or phrases like 'according to'.",
     "- Use web research only internally for fact checking.",
-    "- Add 8 to 15 relevant hashtags at the end without a heading.",
+    "- Do not add hashtags or a hashtag block to the Blogger post body.",
+    "- Return 4 to 7 reusable English Blogger labels in bloggerLabels. Use a consistent taxonomy: topic category, named entity, region when relevant, and search intent. Avoid one-off generic labels.",
+    "- If the input contains URLs for relevant existing Blogger posts, add 2 to 3 direct contextual internal links. Never invent URLs.",
     "",
     "Formatting rules for both posts:",
     "- Do not include any source URL.",
@@ -323,7 +368,7 @@ export async function POST(request: Request) {
     "- Keep the final post readable on mobile.",
     "",
     "Return strict JSON only with these keys:",
-    "selectedIssue, reason, naverTitle, naverPost, tistoryTitle, tistoryPost"
+    "selectedIssue, reason, naverTitle, naverPost, tistoryTitle, tistoryPost, bloggerLabels"
   ].join("\n");
 
   let aiResponse: Response;
@@ -352,7 +397,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error: isTimeout
-          ? "이슈 검색과 글 생성이 2분 안에 끝나지 않아 중단했습니다. 관심 분야를 좁혀 다시 시도해주세요."
+          ? "이슈 검색과 글 생성이 5분 안에 끝나지 않아 중단했습니다. 관심 분야를 좁혀 다시 시도해주세요."
           : "AI API 호출 중 네트워크 오류가 발생했습니다."
       },
       { status: 504 }
@@ -378,16 +423,31 @@ export async function POST(request: Request) {
     const payload = parseJsonPayload(outputText);
     const coupangKeyword = pickCoupangKeyword([body.focus, payload.selectedIssue, payload.naverTitle]);
     const affiliateBlock = await createCoupangAffiliateBlock(coupangKeyword).catch(() => "");
+    const naverPost = appendAffiliateBlock(emphasizePost(cleanPost(payload.naverPost)), affiliateBlock);
+    const tistoryPost = cleanPost(payload.tistoryPost);
+    const issueMode = "today-forward";
+    const savedMarkdown = await saveIssueMarkdown({
+      selectedIssue: payload.selectedIssue,
+      reason: payload.reason,
+      naverTitle: payload.naverTitle,
+      naverPost,
+      tistoryTitle: payload.tistoryTitle,
+      tistoryPost,
+      bloggerLabels: payload.bloggerLabels,
+      targetDate,
+      issueMode
+    });
 
     return NextResponse.json({
       ...payload,
-      naverPost: appendAffiliateBlock(emphasizePost(cleanPost(payload.naverPost)), affiliateBlock),
-      tistoryPost: appendAffiliateBlock(emphasizePost(cleanPost(payload.tistoryPost)), affiliateBlock),
+      naverPost,
+      tistoryPost,
       targetDate,
-      issueMode: "today-forward",
+      issueMode,
+      ...savedMarkdown,
       usage: extractUsage(data)
     });
-  } catch {
+  } catch (error) {
     return NextResponse.json(
       { error: "AI 응답 JSON 파싱에 실패했습니다.", raw: outputText.slice(0, 1000) },
       { status: 502 }
@@ -397,4 +457,79 @@ export async function POST(request: Request) {
 
 function appendAffiliateBlock(post: string, affiliateBlock: string) {
   return affiliateBlock ? `${post}\n${affiliateBlock}` : post;
+}
+
+async function saveIssueMarkdown({
+  selectedIssue,
+  reason,
+  naverTitle,
+  naverPost,
+  tistoryTitle,
+  tistoryPost,
+  bloggerLabels,
+  targetDate,
+  issueMode
+}: {
+  selectedIssue: string;
+  reason: string;
+  naverTitle: string;
+  naverPost: string;
+  tistoryTitle: string;
+  tistoryPost: string;
+  bloggerLabels: string[];
+  targetDate: string;
+  issueMode: string;
+}) {
+  const timestamp = getKoreaTimestamp();
+  const directory = path.join(process.cwd(), POST_ARCHIVE_DIR, "issues", timestamp.date);
+  const filename = `${timestamp.stamp}-${slugifyFilename(selectedIssue)}.md`;
+  const absolutePath = path.join(directory, filename);
+  const relativePath = path.relative(process.cwd(), absolutePath);
+
+  const markdown = [
+    "---",
+    `type: issue`,
+    `mode: ${issueMode}`,
+    `targetDate: ${targetDate}`,
+    `createdAt: ${timestamp.stamp}`,
+    `selectedIssue: ${JSON.stringify(selectedIssue)}`,
+    `reason: ${JSON.stringify(reason)}`,
+    `bloggerLabels: ${JSON.stringify(bloggerLabels)}`,
+    "---",
+    "",
+    "# 생성된 이슈 글",
+    "",
+    "## 선택 이슈",
+    "",
+    selectedIssue,
+    "",
+    "## 선정 이유",
+    "",
+    reason,
+    "",
+    "## 네이버 제목",
+    "",
+    naverTitle,
+    "",
+    "## 네이버 본문",
+    "",
+    naverPost,
+    "",
+    "## Blogger 제목",
+    "",
+    tistoryTitle,
+    "",
+    "## Blogger 본문",
+    "",
+    tistoryPost,
+    ""
+  ].join("\n");
+
+  await mkdir(directory, { recursive: true });
+  await writeFile(absolutePath, markdown, "utf8");
+
+  return {
+    savedMarkdownPath: absolutePath,
+    savedMarkdownRelativePath: relativePath
+  };
 }

@@ -7,6 +7,8 @@ type OpenWriterOptions = {
   title: string;
   body: string;
   imagePaths?: string[];
+  categoryName?: string;
+  publish?: boolean;
 };
 
 type NaverResult = {
@@ -24,12 +26,30 @@ const chromePath = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 async function getContext() {
   if (context) return context;
 
-  context = await chromium.launchPersistentContext(path.join(process.cwd(), ".naver-browser"), {
-    executablePath: existsSync(chromePath) ? chromePath : edgePath,
-    headless: false,
-    viewport: { width: 1280, height: 900 },
-    args: ["--disable-blink-features=AutomationControlled"]
-  });
+  const executablePath = existsSync(chromePath) ? chromePath : edgePath;
+  const profilePath = path.join(process.cwd(), ".naver-browser");
+
+  let lastError: unknown = null;
+
+  try {
+    context = await chromium.launchPersistentContext(profilePath, {
+      executablePath,
+      headless: false,
+      viewport: { width: 1280, height: 900 },
+      args: ["--disable-blink-features=AutomationControlled"]
+    });
+  } catch (error) {
+    lastError = error;
+    context = null;
+  }
+
+  if (!context) {
+    throw lastError instanceof Error
+      ? new Error(
+          `${lastError.message} Use the existing Naver browser profile or close any locked Naver automation window first.`
+        )
+      : new Error("Failed to launch Naver browser context.");
+  }
 
   context.on("close", () => {
     context = null;
@@ -234,6 +254,200 @@ async function tryClosePopups(targetPage: Page) {
   }
 }
 
+async function clickFirstVisibleInScopes(
+  targetPage: Page,
+  scopes: Array<Page | Frame>,
+  selectors: string[],
+  timeout = 1200
+) {
+  for (const scope of scopes) {
+    for (const selector of selectors) {
+      const locator = scope.locator(selector).first();
+
+      if (!(await locator.isVisible({ timeout }).catch(() => false))) {
+        continue;
+      }
+
+      await locator.click({ timeout: 3000 }).catch(() => undefined);
+      await targetPage.waitForTimeout(1200);
+      return true;
+    }
+  }
+
+  return false;
+}
+
+async function collectVisibleControlLabels(targetPage: Page) {
+  const labels = new Set<string>();
+  const scopes: Array<Page | Frame> = [targetPage, ...targetPage.frames()];
+
+  for (const scope of scopes) {
+    const texts = await scope
+      .locator("button, a, [role='button']")
+      .evaluateAll((els) =>
+        els
+          .map(
+            (el) =>
+              ((el as HTMLElement).textContent || el.getAttribute("aria-label") || el.getAttribute("title") || "").trim()
+          )
+          .filter(Boolean)
+      )
+      .catch(() => []);
+
+    for (const text of texts) {
+      labels.add(text);
+      if (labels.size >= 80) {
+        return [...labels];
+      }
+    }
+  }
+
+  return [...labels];
+}
+
+type ControlMatch = {
+  scope: Page | Frame;
+  index: number;
+  score: number;
+};
+
+async function clickBestMatchingControl(
+  targetPage: Page,
+  scopes: Array<Page | Frame>,
+  keywords: string[],
+  preferredRegion: "top-right" | "any" = "any"
+) {
+  const viewport = targetPage.viewportSize() ?? { width: 1280, height: 900 };
+  const matches: ControlMatch[] = [];
+
+  for (const scope of scopes) {
+    const locator = scope.locator("button, a, [role='button']");
+    const count = await locator.count().catch(() => 0);
+
+    for (let index = 0; index < count; index += 1) {
+      const item = locator.nth(index);
+      if (!(await item.isVisible({ timeout: 400 }).catch(() => false))) {
+        continue;
+      }
+
+      const text = await item
+        .evaluate((el) =>
+          ((el as HTMLElement).textContent || el.getAttribute("aria-label") || el.getAttribute("title") || "").trim()
+        )
+        .catch(() => "");
+
+      if (!text) {
+        continue;
+      }
+
+      const normalized = text.replace(/\s+/g, "");
+      const matched = keywords.some((keyword) => normalized.includes(keyword.replace(/\s+/g, "")));
+      if (!matched) {
+        continue;
+      }
+
+      const box = await item.boundingBox().catch(() => null);
+      let score = 10;
+      if (box) {
+        if (preferredRegion === "top-right") {
+          if (box.x > viewport.width * 0.45) score += 20;
+          if (box.y < viewport.height * 0.35) score += 10;
+        }
+        score += Math.max(0, 15 - Math.min(box.y / 50, 15));
+        score += Math.max(0, 10 - Math.min((viewport.width - (box.x + box.width)) / 80, 10));
+      }
+
+      matches.push({ scope, index, score });
+    }
+  }
+
+  const best = matches.sort((a, b) => b.score - a.score)[0];
+  if (!best) {
+    return false;
+  }
+
+  const element = best.scope.locator("button, a, [role='button']").nth(best.index);
+  await element.click({ timeout: 3000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(1200);
+  return true;
+}
+
+async function trySetNaverCategory(targetPage: Page, categoryName?: string) {
+  const target = categoryName?.trim();
+
+  if (!target) {
+    return false;
+  }
+
+  const frames = targetPage.frames();
+  const openSelectors = [
+    "button:has-text('카테고리')",
+    "a:has-text('카테고리')",
+    "[role='button']:has-text('카테고리')",
+    "button[aria-label*='카테고리']",
+    "span:has-text('카테고리')",
+    "label:has-text('카테고리')"
+  ];
+
+  const chooseSelectors = [
+    `text=${target}`,
+    `button:has-text('${target}')`,
+    `a:has-text('${target}')`,
+    `[role='option']:has-text('${target}')`,
+    `li:has-text('${target}')`,
+    `div:has-text('${target}')`,
+    `span:has-text('${target}')`
+  ];
+
+  for (const frame of frames) {
+    const selectLikeSelectors = [
+      "select[name*='category' i]",
+      "select[id*='category' i]",
+      "select[class*='category' i]"
+    ];
+
+    for (const selector of selectLikeSelectors) {
+      const locator = frame.locator(selector).first();
+
+      if (!(await locator.count().catch(() => 0))) {
+        continue;
+      }
+
+      const selected = await locator
+        .selectOption({ label: target })
+        .then(() => true)
+        .catch(() => false);
+
+      if (selected) {
+        await targetPage.waitForTimeout(1000);
+        return true;
+      }
+    }
+  }
+
+  const scopes = [targetPage, ...frames];
+
+  const opened =
+    (await clickBestMatchingControl(targetPage, scopes, ["카테고리", "분류", "카테고리 선택"], "top-right")) ||
+    (await clickFirstVisibleInScopes(targetPage, scopes, openSelectors, 1200));
+
+  if (opened) {
+    await targetPage.waitForTimeout(800);
+
+    for (const chooseSelector of chooseSelectors) {
+      const chosen = await clickFirstVisibleInScopes(targetPage, scopes, [chooseSelector], 800);
+
+      if (chosen) {
+        await targetPage.waitForTimeout(1000);
+        return true;
+      }
+    }
+  }
+
+  console.error("[naver] category selector not found", await collectVisibleControlLabels(targetPage));
+  return false;
+}
+
 async function tryFillWriter(targetPage: Page, title: string, body: string, imagePaths: string[] = []) {
   await targetPage.waitForTimeout(3500);
   await tryClosePopups(targetPage);
@@ -403,19 +617,99 @@ async function tryUploadImages(targetPage: Page, imagePaths: string[]) {
   return false;
 }
 
+async function clickFirstVisible(targetPage: Page, selectors: string[], timeout = 1200) {
+  for (const selector of selectors) {
+    const locator = targetPage.locator(selector).first();
+
+    if (!(await locator.isVisible({ timeout }).catch(() => false))) {
+      continue;
+    }
+
+    await locator.click({ timeout: 3000 }).catch(() => undefined);
+    await targetPage.waitForTimeout(1200);
+    return true;
+  }
+
+  return false;
+}
+
+function looksLikePublishedNaverPostUrl(url: string) {
+  return /blog\.naver\.com\/(?:PostView\.naver\?[^#]*logNo=\d+|[A-Za-z0-9_-]+\/\d+)/.test(url);
+}
+
+async function tryPublishNaver(targetPage: Page) {
+  const frames = targetPage.frames();
+  const scopes = [targetPage, ...frames];
+
+  const openedPublishPanel =
+    (await clickBestMatchingControl(targetPage, scopes, ["발행하기", "발행", "공개발행", "등록"], "top-right")) ||
+    (await clickFirstVisibleInScopes(targetPage, scopes, [
+      "button[aria-label*='발행']",
+      "button[title*='발행']"
+    ]));
+
+  if (!openedPublishPanel) {
+    console.error("[naver] publish opener not found", await collectVisibleControlLabels(targetPage));
+    return false;
+  }
+
+  await targetPage.waitForTimeout(1500);
+
+  const completed =
+    (await clickBestMatchingControl(targetPage, scopes, ["공개 발행", "발행하기", "발행", "확인", "등록"], "top-right")) ||
+    (await clickFirstVisibleInScopes(targetPage, scopes, [
+      "button.se-popup-button-confirm",
+      "button[class*='confirm']"
+    ]));
+
+  if (completed) {
+    await targetPage
+      .waitForURL((url) => !url.toString().includes("PostWriteForm.naver"), { timeout: 15000 })
+      .catch(() => undefined);
+    await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+    await targetPage.waitForTimeout(2500);
+
+    const pages = targetPage.context().pages();
+    const candidatePages = [targetPage, ...pages].filter((item, index, array) => array.indexOf(item) === index);
+    const publishedPage = candidatePages.find((candidate) => looksLikePublishedNaverPostUrl(candidate.url()));
+
+    if (publishedPage) {
+      page = publishedPage;
+      await publishedPage.waitForLoadState("domcontentloaded").catch(() => undefined);
+      return publishedPage.url();
+    }
+
+    if (targetPage.url().includes("PostWriteForm.naver")) {
+      console.error("[naver] publish stayed on write form", await collectVisibleControlLabels(targetPage));
+      return false;
+    }
+  } else {
+    console.error("[naver] publish confirm not found", await collectVisibleControlLabels(targetPage));
+  }
+
+  return completed;
+}
+
 export async function openNaverLogin() {
   const targetPage = await getPage();
   await targetPage.goto("https://nid.naver.com/nidlogin.login", { waitUntil: "domcontentloaded" });
-  const loggedIn = await tryAutoLoginNaver(targetPage).catch(() => false);
+  const loggedIn = await tryAutoLoginNaver(targetPage);
 
   return {
     ok: true,
     currentUrl: targetPage.url(),
-    loggedIn: loggedIn || !isLoginUrl(targetPage.url())
+    loggedIn
   } satisfies NaverResult;
 }
 
-export async function openNaverWriter({ blogId, title, body, imagePaths = [] }: OpenWriterOptions) {
+export async function openNaverWriter({
+  blogId,
+  title,
+  body,
+  imagePaths = [],
+  categoryName = "AI뉴스로드",
+  publish = false
+}: OpenWriterOptions) {
   const targetPage = await getPage();
   const combined = `${title}\n\n${body}`.trim();
 
@@ -425,7 +719,7 @@ export async function openNaverWriter({ blogId, title, body, imagePaths = [] }: 
   const currentUrl = targetPage.url();
 
   if (isLoginUrl(currentUrl)) {
-    const loggedIn = await tryAutoLoginNaver(targetPage).catch(() => false);
+    const loggedIn = await tryAutoLoginNaver(targetPage);
 
     if (!loggedIn) {
       return {
@@ -439,6 +733,16 @@ export async function openNaverWriter({ blogId, title, body, imagePaths = [] }: 
 
     await targetPage.goto(writerUrl(blogId), { waitUntil: "domcontentloaded" });
     await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+
+    if (isLoginUrl(targetPage.url())) {
+      return {
+        ok: true,
+        filled: false,
+        copied: false,
+        loggedIn: false,
+        currentUrl: targetPage.url()
+      };
+    }
   }
 
   await copyToBrowserClipboard(targetPage, combined);
@@ -446,14 +750,19 @@ export async function openNaverWriter({ blogId, title, body, imagePaths = [] }: 
     filled: false,
     imagesUploaded: false
   }));
+  const categoryFilled = await trySetNaverCategory(targetPage, categoryName).catch(() => false);
+  const publishedUrl = publish && fillResult.filled ? await tryPublishNaver(targetPage).catch(() => false) : false;
+  const published = typeof publishedUrl === "string";
 
   return {
     ok: true,
     filled: fillResult.filled,
+    categoryFilled,
     imagesUploaded: fillResult.imagesUploaded,
+    published,
     copied: true,
     loggedIn: true,
-    currentUrl: targetPage.url()
+    currentUrl: published ? publishedUrl : targetPage.url()
   };
 }
 

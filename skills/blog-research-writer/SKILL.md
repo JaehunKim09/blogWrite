@@ -1,48 +1,49 @@
 ---
 name: blog-research-writer
-description: Research Korean blog topics, gather current facts or product candidates, and draft Korean Naver/Tistory-ready posts. Use when Codex needs to write blog content, select yesterday/today issues, collect supporting data, add Coupang Partners-style affiliate product blocks, or adapt content for Korean blog publishing workflows.
+description: 한국 블로그 주제를 조사하고 최신 사실이나 상품 후보를 수집하여 네이버 블로그와 티스토리용 글을 작성합니다. 최신 이슈 선정, 자료 조사, 쿠팡 파트너스 상품 블록 추가, 한국형 블로그 게시 형식 적용이 필요할 때 사용합니다.
 ---
 
-# Blog Research Writer
+# 블로그 조사·작성 스킬
 
-Use this skill for Korean blog research and drafting tasks, especially when the output will be used in Naver Blog, Tistory, or the local Auto Blog Writer app.
+네이버 블로그, 티스토리 또는 로컬 Auto Blog Writer 앱에 사용할 한국어 블로그 글을 조사하고 작성할 때 이 스킬을 사용합니다.
 
-## Core Workflow
+## 핵심 작업 흐름
 
-1. Clarify the publishing target: Naver, Tistory, or both.
-2. Identify the content type: restaurant review, issue/trend post, product recommendation, informational post, or affiliate-supported post.
-3. Gather current facts when the topic is time-sensitive, product-related, price-related, or news-related.
-4. Separate confirmed facts from inference. Do not invent dates, prices, product specs, claims, or rankings.
-5. Draft in Korean with short mobile-friendly lines and scannable section labels.
-6. Remove source URLs, citation artifacts, reference sections, and article-source blocks from final blog drafts unless the user explicitly asks for citations.
-7. Add platform-specific formatting.
-8. Add disclosure text when affiliate links are included.
-9. Leave final publishing actions manual unless the user explicitly asks for automation.
+1. 게시 대상이 네이버, 티스토리 또는 둘 다인지 확인합니다.
+2. 맛집 후기, 이슈·트렌드, 상품 추천, 정보성 글, 제휴 상품 포함 글 중 콘텐츠 유형을 정합니다.
+3. 시의성이 있거나 상품·가격·뉴스와 관련된 주제는 최신 자료를 조사합니다.
+4. 확인된 사실과 추론을 구분합니다. 날짜, 가격, 제품 사양, 주장, 순위를 지어내지 않습니다.
+5. 모바일에서 읽기 쉽도록 짧은 문장과 명확한 소제목을 사용해 한국어로 작성합니다.
+6. 사용자가 인용을 요청하지 않았다면 최종 본문에서 출처 URL, 인용 표식, 참고 자료 및 기사 출처 영역을 제거합니다.
+7. 게시 플랫폼에 맞는 형식을 적용합니다.
+8. 제휴 링크가 있으면 수수료 고지 문구를 추가합니다.
+9. 사용자가 자동 게시를 명시적으로 요청하지 않았다면 최종 게시 작업은 수동으로 남겨 둡니다.
 
-## References
+## 참고 문서
 
-- For Naver/Tistory post structure and tone, read `references/korean-blog-style.md`.
-- For issue/trend research workflow, read `references/issue-research.md`.
-- For Coupang Partners product/link insertion guidance, read `references/coupang-partners.md`.
+- 네이버·티스토리 글 구조와 문체: `references/korean-blog-style.md`
+- Blogger 맛집 글의 위치 우선 배치: `references/blogger-restaurant.md`
+- 이슈·트렌드 조사 절차: `references/issue-research.md`
+- 쿠팡 파트너스 상품 및 링크 삽입 지침: `references/coupang-partners.md`
 
-## Output Rules
+## 출력 규칙
 
-- Write the final post in Korean unless the user requests another language.
-- Prefer natural blog tone over report tone.
-- Use one sentence per line for drafts intended for the app.
-- Keep headings short and useful.
-- Do not include source URLs, markdown citation links, OpenAI citation markers, or article-source sections in the body unless the user asks for citations.
-- Do not overstuff keywords or hashtags.
-- For affiliate content, include a clear compensation disclosure near the product block or end of the post.
-- If an AI response is expected as JSON but includes prose/code fences around it, recover the first valid JSON object before failing.
+- 사용자가 다른 언어를 요청하지 않는 한 최종 글은 한국어로 작성합니다.
+- 보고서 문체보다 자연스러운 블로그 문체를 우선합니다.
+- 앱에 넣을 초안은 한 문장마다 줄을 바꿉니다.
+- 제목과 소제목은 짧고 구체적으로 작성합니다.
+- 요청이 없으면 본문에 출처 URL, Markdown 인용 링크, OpenAI 인용 표식 또는 기사 출처 영역을 넣지 않습니다.
+- 키워드와 해시태그를 과도하게 반복하지 않습니다.
+- 제휴 콘텐츠에는 상품 블록 근처나 글 마지막에 명확한 수수료 고지 문구를 넣습니다.
+- JSON 응답이 필요한 상황에서 설명문이나 코드 펜스가 섞여 있으면 첫 번째 유효한 JSON 객체를 복구합니다.
 
-## App Integration Notes
+## 앱 연동 참고 사항
 
-When updating the local app, prefer changing these files:
+로컬 앱을 수정할 때는 다음 파일을 우선 확인합니다.
 
-- `app/api/generate/route.ts` for restaurant/general blog drafting.
-- `app/api/issues/generate/route.ts` for issue research and dual Naver/Tistory drafts.
-- `lib/clean-post.ts` for source/citation cleanup.
-- `lib/coupang-partners.ts` for Coupang Partners API and affiliate block assembly.
-- `lib/coupang-partners-browser.ts` for browser-based Coupang Partners fallback automation.
-- Add affiliate or product-search logic behind an explicit UI option when possible. If the product link must be always included, make failure visible through logs and never add a broken or non-affiliate link.
+- `app/api/generate/route.ts`: 맛집 및 일반 블로그 초안 생성
+- `app/api/issues/generate/route.ts`: 이슈 조사 및 네이버·티스토리 초안 생성
+- `lib/clean-post.ts`: 출처와 인용 표식 정리
+- `lib/coupang-partners.ts`: 쿠팡 파트너스 API 및 제휴 블록 구성
+- `lib/coupang-partners-browser.ts`: 브라우저 기반 쿠팡 파트너스 대체 자동화
+- 상품 검색이나 제휴 기능은 가능하면 명시적인 UI 옵션 뒤에 배치합니다. 링크를 항상 포함해야 하더라도 실패 사실을 로그에 남기고, 깨진 링크나 일반 비제휴 링크는 넣지 않습니다.
