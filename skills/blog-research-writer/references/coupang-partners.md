@@ -1,74 +1,74 @@
-# Coupang Partners Guidance
+# 쿠팡 파트너스 지침
 
-Use this reference when adding affiliate product recommendations or Coupang Partners links to blog posts.
+블로그 글에 제휴 상품 추천이나 쿠팡 파트너스 링크를 추가할 때 이 문서를 사용합니다.
 
-## Placement
+## 배치 원칙
 
-- Add products only when they naturally fit the topic.
-- Prefer 1 to 3 products.
-- Put product blocks near the end unless the post is explicitly a product recommendation.
-- Do not turn restaurant or issue posts into obvious ad copy.
-- If the app requirement is "always include a Coupang link", still omit the block when no valid affiliate URL is created.
+- 글 주제와 자연스럽게 연결되는 상품만 추가합니다.
+- 상품은 1~3개를 권장합니다.
+- 상품 추천 글이 아니라면 상품 블록을 글 후반에 배치합니다.
+- 맛집 글이나 이슈 글을 노골적인 광고 문구로 바꾸지 않습니다.
+- 앱에서 쿠팡 링크를 항상 요구하더라도 유효한 제휴 URL을 만들지 못했다면 상품 블록을 생략합니다.
 
-## Product Selection
+## 상품 선정
 
-Choose products that are:
+다음 조건을 만족하는 상품을 선택합니다.
 
-- Closely related to the post topic.
-- Easy for readers to understand.
-- Not medical, unsafe, adult, or misleading.
-- Reasonable to recommend without exaggerated claims.
+- 글 주제와 밀접하게 관련되어 있습니다.
+- 독자가 용도를 쉽게 이해할 수 있습니다.
+- 의료, 위험물, 성인용 또는 오해를 유발하는 상품이 아닙니다.
+- 과장된 주장 없이 추천할 수 있습니다.
 
-For food/restaurant posts, suitable product angles include:
+맛집 글에 적합한 상품 예시는 다음과 같습니다.
 
-- Related meal kits.
-- Sauces or ingredients.
-- Home cooking tools.
-- Similar ready-to-eat products.
+- 관련 밀키트
+- 소스 또는 식재료
+- 가정용 조리 도구
+- 비슷한 간편식
 
-For issue posts:
+이슈 글에는 다음 규칙을 적용합니다.
 
-- Prefer product links only when the issue naturally maps to a product category.
-- Use user-provided Coupang keywords first when available.
-- Otherwise use the selected issue/title as a fallback keyword, but avoid irrelevant or sensitive topics.
+- 이슈가 상품군과 자연스럽게 연결될 때만 상품 링크를 권장합니다.
+- 사용자가 제공한 쿠팡 검색어가 있으면 우선 사용합니다.
+- 검색어가 없다면 선택한 이슈나 제목을 대체 검색어로 사용할 수 있지만, 무관하거나 민감한 주제는 피합니다.
 
-## Disclosure
+## 수수료 고지
 
-Include this disclosure whenever affiliate links are present:
+제휴 링크가 있으면 다음 문구를 포함합니다.
 
 `이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.`
 
-## Writing Rules
+## 작성 규칙
 
-- Do not claim a product is the best unless supported and current.
-- Do not fabricate prices, ratings, shipping terms, or discounts.
-- If using API data, reflect only fields returned by the API.
-- Keep affiliate sections concise and visibly separate from the editorial content.
+- 최신 근거가 없다면 특정 상품을 최고라고 표현하지 않습니다.
+- 가격, 평점, 배송 조건 또는 할인 정보를 지어내지 않습니다.
+- API 데이터를 사용하면 API가 반환한 필드만 반영합니다.
+- 제휴 영역은 간결하게 작성하고 일반 본문과 명확히 구분합니다.
 
-## API Flow
+## API 처리 흐름
 
-When `COUPANG_PARTNERS_ACCESS_KEY` and `COUPANG_PARTNERS_SECRET_KEY` are available:
+`COUPANG_PARTNERS_ACCESS_KEY`와 `COUPANG_PARTNERS_SECRET_KEY`가 설정되어 있으면 다음 순서로 처리합니다.
 
-1. Build a Coupang search URL from the selected keyword.
-2. Call the Coupang Partners deeplink API.
-3. Use only returned affiliate URLs such as `link.coupang.com` or `coupa.ng`.
-4. Append the affiliate block and disclosure.
+1. 선택한 검색어로 쿠팡 검색 URL을 만듭니다.
+2. 쿠팡 파트너스 딥링크 API를 호출합니다.
+3. `link.coupang.com` 또는 `coupa.ng`와 같이 API가 반환한 제휴 URL만 사용합니다.
+4. 제휴 상품 블록과 수수료 고지 문구를 추가합니다.
 
-## Browser Fallback Flow
+## 브라우저 대체 처리 흐름
 
-When API keys are unavailable but login credentials are configured:
+API 키는 없지만 로그인 정보가 설정되어 있다면 다음 순서로 처리합니다.
 
-1. Open Chrome with the `.coupang-partners-browser` persistent profile.
-2. Log in to Coupang Partners using environment variables.
-3. Navigate to `링크 생성`.
-4. Open `상품 링크`.
-5. Search with the chosen keyword.
-6. Click the first suitable `링크 생성` button.
-7. Click `URL 복사` or `링크 복사`.
-8. Read the copied URL from the browser clipboard.
-9. Insert the affiliate block only if a valid affiliate URL is found.
+1. `.coupang-partners-browser` 영구 프로필로 Chrome을 실행합니다.
+2. 환경 변수를 사용해 쿠팡 파트너스에 로그인합니다.
+3. `링크 생성`으로 이동합니다.
+4. `상품 링크`를 엽니다.
+5. 선택한 검색어로 검색합니다.
+6. 적절한 첫 번째 상품의 `링크 생성` 버튼을 누릅니다.
+7. `URL 복사` 또는 `링크 복사`를 누릅니다.
+8. 브라우저 클립보드에서 복사된 URL을 읽습니다.
+9. 유효한 제휴 URL을 찾았을 때만 상품 블록을 삽입합니다.
 
-Environment variables:
+환경 변수:
 
 ```env
 COUPANG_PARTNERS_ACCESS_KEY=...
@@ -79,9 +79,9 @@ COUPANG_PARTNERS_LOGIN_ID=...
 COUPANG_PARTNERS_LOGIN_PASSWORD=...
 ```
 
-## Failure Handling
+## 실패 처리
 
-- Do not insert plain Coupang search URLs as affiliate links.
-- Log browser fallback steps with `[coupang-partners]`.
-- If login, search, link generation, or URL copy fails, return no affiliate block and keep the draft usable.
-- Captcha, 2FA, or site layout changes require manual browser interaction or selector updates.
+- 일반 쿠팡 검색 URL을 제휴 링크처럼 삽입하지 않습니다.
+- 브라우저 대체 처리 단계는 `[coupang-partners]` 접두사로 로그를 남깁니다.
+- 로그인, 검색, 링크 생성 또는 URL 복사가 실패하면 제휴 블록 없이 사용할 수 있는 초안을 반환합니다.
+- 보안 문자, 2단계 인증 또는 사이트 구조 변경이 발생하면 수동 브라우저 조작이나 선택자 수정이 필요합니다.

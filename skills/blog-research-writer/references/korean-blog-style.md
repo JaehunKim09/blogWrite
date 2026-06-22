@@ -1,43 +1,41 @@
-# Korean Blog Style
+# 한국 블로그 작성 스타일
 
-## Naver Blog
+## 네이버 블로그
 
-- Use friendly first-person or close conversational tone.
-- Start with a natural hook, not a stiff summary.
-- Keep lines short enough for mobile reading.
-- Use section labels for scanability, such as:
+- 친근한 1인칭 또는 가까운 대화체를 사용합니다.
+- 딱딱한 요약 대신 자연스러운 도입 문장으로 시작합니다.
+- 모바일에서 읽기 쉽도록 문장을 짧게 나눕니다.
+- 다음과 같이 내용을 빠르게 훑어볼 수 있는 소제목을 사용합니다.
   - `방문 이유`
   - `분위기`
   - `주문 메뉴 / 가격`
-  - `맛 후기`
+  - `맛 평가`
   - `좋았던 점`
-  - `아쉬운 점`
+  - `아쉬웠던 점`
   - `추천 대상`
-- Use hashtags at the end as one compact block.
-- Avoid sounding like an ad unless the user explicitly wants promotional copy.
+- 해시태그는 글 마지막에 하나의 간결한 묶음으로 배치합니다.
+- 사용자가 홍보 문구를 요청하지 않았다면 광고처럼 들리는 표현을 피합니다.
 
-## Tistory
+## 티스토리
 
-- Use more structured and search-oriented formatting than Naver.
-- Include background, key points, why it matters, and what to watch next.
-- Use concise headings and short paragraphs.
-- Add keywords naturally in headings and opening paragraphs.
+- 네이버보다 구조적이고 검색 친화적인 형식을 사용합니다.
+- 배경, 핵심 내용, 중요한 이유, 앞으로 확인할 사항을 포함합니다.
+- 간결한 제목과 짧은 문단을 사용합니다.
+- 핵심 키워드를 제목과 첫 문단에 자연스럽게 배치합니다.
 
-## Restaurant Posts
+## 맛집 글
 
-- If the user gives menu names, preserve them exactly.
-- Search current prices only when needed and only report confirmed prices.
-- If prices are unclear, write `가격 확인 필요`.
-- Do not fabricate visit details, waiting time, parking, or taste details not provided by the user.
+- 사용자가 제공한 메뉴 이름은 그대로 유지합니다.
+- 필요한 경우에만 최신 가격을 검색하고, 확인된 가격만 적습니다.
+- 가격을 확인할 수 없다면 `가격 확인 필요`라고 표시합니다.
+- 사용자가 제공하지 않은 방문 경험, 대기 시간, 주차 정보 또는 맛에 대한 세부 묘사를 지어내지 않습니다.
 
-## Draft Shape
+## 기본 초안 구성
 
-Use this default flow:
-
-1. Title
-2. Opening hook
-3. Context or visit reason
-4. Main details
-5. Balanced pros and minor cons
-6. Recommendation or conclusion
-7. Hashtags
+1. 제목
+2. 도입 문장
+3. 방문 배경 또는 이유
+4. 주요 정보
+5. 장점과 가벼운 단점
+6. 추천 또는 결론
+7. 해시태그

@@ -8,6 +8,8 @@ type OpenTistoryOptions = {
   body: string;
   tags?: string[];
   imagePaths?: string[];
+  categoryName?: string;
+  publish?: boolean;
 };
 
 let context: BrowserContext | null = null;
@@ -351,6 +353,76 @@ async function tryFillTistoryWriter(targetPage: Page, title: string, body: strin
   };
 }
 
+async function trySetTistoryCategory(targetPage: Page, categoryName?: string) {
+  const target = categoryName?.trim();
+
+  if (!target) {
+    return false;
+  }
+
+  const frames = targetPage.frames();
+  const selectSelectors = [
+    "select[name*='category' i]",
+    "select[id*='category' i]",
+    "select[class*='category' i]"
+  ];
+
+  for (const frame of frames) {
+    for (const selector of selectSelectors) {
+      const select = frame.locator(selector).first();
+
+      if (await select.count().catch(() => 0)) {
+        const matched = await select.selectOption({ label: target }).then(() => true).catch(() => false);
+        if (matched) {
+          await targetPage.waitForTimeout(1000);
+          return true;
+        }
+      }
+    }
+  }
+
+  const openSelectors = [
+    "button:has-text('카테고리')",
+    "a:has-text('카테고리')",
+    "[role='button']:has-text('카테고리')",
+    "button[aria-label*='카테고리']",
+    "label:has-text('카테고리')",
+    "input[placeholder*='카테고리']"
+  ];
+
+  for (const selector of openSelectors) {
+    const locator = targetPage.locator(selector).first();
+
+    if (!(await locator.isVisible({ timeout: 1000 }).catch(() => false))) {
+      continue;
+    }
+
+    await locator.click({ timeout: 3000 }).catch(() => undefined);
+    await targetPage.waitForTimeout(800);
+
+    const optionSelectors = [
+      `text=${target}`,
+      `button:has-text('${target}')`,
+      `a:has-text('${target}')`,
+      `[role='option']:has-text('${target}')`,
+      `li:has-text('${target}')`,
+      `div:has-text('${target}')`
+    ];
+
+    for (const optionSelector of optionSelectors) {
+      const option = targetPage.locator(optionSelector).first();
+
+      if (await option.isVisible({ timeout: 800 }).catch(() => false)) {
+        await option.click({ timeout: 3000 }).catch(() => undefined);
+        await targetPage.waitForTimeout(1000);
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 function splitBodyForIssueSummaryImage(body: string) {
   const lines = body.split(/\r?\n/);
   const headingIndex = lines.findIndex((line) =>
@@ -507,6 +579,58 @@ async function tryUploadImages(targetPage: Page, imagePaths: string[]) {
   return false;
 }
 
+async function clickFirstVisible(targetPage: Page, selectors: string[], timeout = 1200) {
+  for (const selector of selectors) {
+    const locator = targetPage.locator(selector).first();
+
+    if (!(await locator.isVisible({ timeout }).catch(() => false))) {
+      continue;
+    }
+
+    await locator.click({ timeout: 3000 }).catch(() => undefined);
+    await targetPage.waitForTimeout(1200);
+    return true;
+  }
+
+  return false;
+}
+
+async function tryPublishTistory(targetPage: Page) {
+  const openedPublishPanel = await clickFirstVisible(targetPage, [
+    "button:has-text('완료')",
+    "button:has-text('발행')",
+    "a:has-text('완료')",
+    "a:has-text('발행')"
+  ]);
+
+  if (!openedPublishPanel) {
+    return false;
+  }
+
+  await targetPage.waitForTimeout(1500);
+
+  await clickFirstVisible(targetPage, [
+    "label:has-text('공개')",
+    "button:has-text('공개')",
+    "input[value='public']"
+  ], 800).catch(() => false);
+
+  const completed = await clickFirstVisible(targetPage, [
+    "button:has-text('공개 발행')",
+    "button:has-text('발행')",
+    "button:has-text('확인')",
+    "button.btn_publish",
+    "button[class*='publish']"
+  ]);
+
+  if (completed) {
+    await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+    await targetPage.waitForTimeout(2500);
+  }
+
+  return completed;
+}
+
 export async function openTistoryLogin() {
   const targetPage = await getPage();
   await targetPage.goto(loginUrl(), { waitUntil: "domcontentloaded" });
@@ -524,7 +648,9 @@ export async function openTistoryWriter({
   title,
   body,
   tags = [],
-  imagePaths = []
+  imagePaths = [],
+  categoryName,
+  publish = false
 }: OpenTistoryOptions) {
   const targetPage = await getPage();
 
@@ -564,12 +690,16 @@ export async function openTistoryWriter({
     imagesUploaded: false
   }));
   const tagsFilled = await tryFillTags(targetPage, tags).catch(() => false);
+  const categoryFilled = await trySetTistoryCategory(targetPage, categoryName).catch(() => false);
+  const published = publish && fillResult.filled ? await tryPublishTistory(targetPage).catch(() => false) : false;
 
   return {
     ok: true,
     filled: fillResult.filled,
     tagsFilled,
+    categoryFilled,
     imagesUploaded: fillResult.imagesUploaded,
+    published,
     copied: true,
     loggedIn: true,
     currentUrl: targetPage.url()

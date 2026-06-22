@@ -566,7 +566,7 @@ button:disabled {
   display: block;
   width: 100%;
   max-width: 420px;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 2 / 3;
   object-fit: cover;
   border: 1px solid var(--line);
   border-radius: 8px;

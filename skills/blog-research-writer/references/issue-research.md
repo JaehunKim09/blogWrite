@@ -1,69 +1,69 @@
-# Issue Research
+# 이슈 조사 지침
 
-Use this reference when selecting Korean issues or trend topics for blog posts.
+한국의 이슈나 트렌드를 블로그 주제로 선정할 때 이 문서를 사용합니다.
 
-## Date Handling
+## 날짜 처리
 
-- For "today's issue" in this project, the intended selection target may be yesterday in Korea if the app is configured that way.
-- Always state exact dates when there is ambiguity.
-- Do not rely on memory for current issues; browse or use a current-data source.
+- 프로젝트 설정에 따라 "오늘의 이슈"가 한국 시간 기준 전날의 이슈를 의미할 수 있습니다.
+- 날짜가 모호하면 정확한 날짜를 명시합니다.
+- 최신 이슈를 기억에 의존해 작성하지 말고 웹 검색이나 최신 데이터 출처를 사용합니다.
 
-## Selection Criteria
+## 선정 기준
 
-Choose topics that are:
+다음 조건을 만족하는 주제를 선택합니다.
 
-- Public and verifiable.
-- Likely to have search demand.
-- Useful to general Korean readers.
-- Safe to summarize without defamation, rumor amplification, or private-person speculation.
+- 공개되어 있고 사실을 확인할 수 있습니다.
+- 검색 수요가 있을 가능성이 높습니다.
+- 일반 한국 독자에게 유용합니다.
+- 명예훼손, 확인되지 않은 소문 확산 또는 사인에 대한 추측 없이 요약할 수 있습니다.
 
-Avoid topics that are:
+다음 주제는 피합니다.
 
-- Unverified rumors.
-- Graphic crime details.
-- Private-person gossip.
-- Politically inflammatory without clear public-interest framing.
-- Medical, legal, or financial advice beyond general explanation.
+- 확인되지 않은 소문
+- 범죄의 잔혹한 세부 묘사
+- 사인에 대한 가십
+- 공익적 맥락 없이 정치적 갈등을 자극하는 내용
+- 일반 설명을 넘어서는 의료·법률·금융 조언
 
-## Draft Structure
+## 초안 구성
 
-For Naver:
+네이버용 구성:
 
-1. Three-line quick summary.
-2. What happened.
-3. Why people are interested.
-4. What readers should know.
-5. What to watch next.
-6. Hashtags.
+1. 세 줄 요약
+2. 발생한 일
+3. 관심을 받는 이유
+4. 독자가 알아야 할 내용
+5. 앞으로 확인할 사항
+6. 해시태그
 
-For Tistory:
+티스토리용 구성:
 
-1. Summary.
-2. Background.
-3. Key points.
-4. Why it matters.
-5. Practical implications.
-6. What to watch next.
-7. Hashtags.
+1. 요약
+2. 배경
+3. 핵심 내용
+4. 중요한 이유
+5. 실질적인 영향
+6. 앞으로 확인할 사항
+7. 해시태그
 
-## Fact Rules
+## 사실 확인 규칙
 
-- Attribute internally while researching, but omit source links in final blog drafts unless requested.
-- If facts conflict, use cautious wording.
-- Never write a stronger claim than the evidence supports.
+- 조사 중에는 출처를 내부적으로 기록하되, 사용자가 요청하지 않았다면 최종 글에서는 출처 링크를 제거합니다.
+- 자료가 서로 충돌하면 단정하지 않고 신중한 표현을 사용합니다.
+- 근거가 뒷받침하는 수준보다 강한 주장을 작성하지 않습니다.
 
-## Source Cleanup
+## 출처 정리
 
-- Final blog drafts should not include article-source sections, raw URLs, markdown links, or OpenAI citation markers unless the user asks for citations.
-- Remove headings such as `출처`, `참고자료`, `참고한 자료`, `관련 링크`, `기사 출처`, `Sources`, `References`, and `Related links`.
-- Remove lines containing `원문 보기`, `기사 원문`, `관련 기사`, `뉴스에 따르면`, or `보도에 따르면` when they function as source attribution rather than content.
+- 사용자가 인용을 요청하지 않았다면 최종 글에서 기사 출처 영역, 원시 URL, Markdown 링크 및 OpenAI 인용 표식을 제거합니다.
+- `출처`, `참고 자료`, `관련 링크`, `기사 출처`, `Sources`, `References`, `Related links`와 같은 제목을 제거합니다.
+- `원문 보기`, `기사 원문`, `관련 기사`, `뉴스에 따르면`, `보도에 따르면`이 내용이 아닌 출처 표시에 사용된 경우 해당 줄을 제거합니다.
 
-## JSON Recovery
+## JSON 복구
 
-When an app route asks the model for JSON:
+앱 경로가 모델에 JSON을 요청할 때는 다음 규칙을 적용합니다.
 
-- Keep the prompt strict, but expect occasional code fences or prose around the JSON.
-- Strip markdown fences.
-- Extract the first balanced JSON object from the response.
-- Validate required fields before using the payload.
-- Do not combine Responses API `web_search` with JSON mode; web search requests must rely on prompt discipline and parser recovery.
+- 프롬프트를 엄격하게 작성하되, 응답에 코드 펜스나 설명문이 섞일 수 있다고 가정합니다.
+- Markdown 코드 펜스를 제거합니다.
+- 응답에서 처음으로 균형이 맞는 JSON 객체를 추출합니다.
+- 사용하기 전에 필수 필드를 검증합니다.
+- Responses API의 `web_search`와 JSON 모드를 함께 사용하지 않습니다. 웹 검색 요청은 엄격한 프롬프트와 파서 복구 방식으로 처리합니다.
