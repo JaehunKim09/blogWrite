@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useMemo, useState } from "react";
 import {
   Button,
@@ -8,7 +9,6 @@ import {
   EditorWorkspace,
   Field,
   LoadingNotice,
-  SegmentButton,
   SummaryCard,
   WorkspaceHeader
 } from "../components/dashboard-ui";
@@ -18,9 +18,6 @@ type IssueResult = {
   reason: string;
   naverTitle: string;
   naverPost: string;
-  tistoryTitle: string;
-  tistoryPost: string;
-  bloggerLabels: string[];
   targetDate: string;
   issueMode?: "today-forward";
   savedMarkdownPath?: string;
@@ -50,7 +47,6 @@ export default function IssueWriterPage() {
   const [avoid, setAvoid] = useState("정치적 갈등, 사건사고 자극적 내용, 확인되지 않은 루머");
   const [naverBlogId, setNaverBlogId] = useState("kknuhet");
   const [result, setResult] = useState<IssueResult | null>(null);
-  const [active, setActive] = useState<"naver" | "blogger">("naver");
   const [imageUrl, setImageUrl] = useState("");
   const [imagePath, setImagePath] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -59,16 +55,14 @@ export default function IssueWriterPage() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("대기 중");
 
-  const activeTitle = active === "naver" ? result?.naverTitle : result?.tistoryTitle;
-  const activePost = active === "naver" ? result?.naverPost : result?.tistoryPost;
   const activeDraft = useMemo(() => {
-    if (!activeTitle && !activePost) return "";
-    return `# ${activeTitle}\n\n${activePost}`.trim();
-  }, [activePost, activeTitle]);
+    if (!result?.naverTitle && !result?.naverPost) return "";
+    return `# ${result.naverTitle}\n\n${result.naverPost}`.trim();
+  }, [result]);
   const displayStatus = isGenerating
     ? "오늘 이슈 검색 및 글 생성 중"
     : isImageGenerating
-      ? "AI 썸네일 이미지 생성 중"
+      ? "요약 이미지 생성 중"
       : isWriting
         ? "글쓰기 화면을 여는 중"
         : status;
@@ -99,7 +93,6 @@ export default function IssueWriterPage() {
       setResult(data);
       setImageUrl("");
       setImagePath("");
-      setActive("naver");
       setStatus(`${data.targetDate} 오늘 이슈 + 내일 지속 가능성 기준 글 생성 완료`);
     } catch (err) {
       setError(
@@ -117,7 +110,7 @@ export default function IssueWriterPage() {
   async function handleGenerateImage() {
     if (!result) return;
     setError("");
-    setStatus("AI 썸네일 이미지 생성 중");
+    setStatus("요약 이미지 생성 중");
     setIsImageGenerating(true);
 
     try {
@@ -126,8 +119,8 @@ export default function IssueWriterPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           issue: result.selectedIssue,
-          title: active === "naver" ? result.naverTitle : result.tistoryTitle,
-          article: active === "naver" ? result.naverPost : result.tistoryPost
+          title: result.naverTitle,
+          article: result.naverPost
         })
       });
       const data = (await response.json()) as {
@@ -142,7 +135,7 @@ export default function IssueWriterPage() {
 
       setImageUrl(data.imageUrl ?? "");
       setImagePath(data.imagePath ?? "");
-      setStatus("AI 썸네일 이미지 생성 완료");
+      setStatus("요약 이미지 생성 완료");
     } catch (err) {
       setError(err instanceof Error ? err.message : "이미지 생성에 실패했습니다.");
     } finally {
@@ -192,50 +185,16 @@ export default function IssueWriterPage() {
     }
   }
 
-  async function handleBloggerWrite() {
-    if (!result) return;
-    setError("");
-    setStatus("Blogger에 글을 발행하는 중");
-    setIsWriting(true);
-
-    try {
-      const response = await fetch("/api/blogger/write", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contentType: "ISSUE",
-          title: result.tistoryTitle,
-          body: result.tistoryPost,
-          tags: result.bloggerLabels,
-          publish: true
-        })
-      });
-      const data = (await response.json()) as WriteResponse;
-
-      if (!response.ok) throw new Error(data.error ?? "Blogger 발행에 실패했습니다.");
-      setStatus(data.published ? "Blogger 발행을 완료했습니다." : "Blogger에 글을 저장했습니다.");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Blogger 발행에 실패했습니다.");
-    } finally {
-      setIsWriting(false);
-    }
-  }
-
   function handleDraftChange(value: string) {
     if (!result) return;
-
-    if (active === "naver") {
-      setResult({ ...result, naverPost: removeMarkdownTitle(value) });
-    } else {
-      setResult({ ...result, tistoryPost: removeMarkdownTitle(value) });
-    }
+    setResult({ ...result, naverPost: removeMarkdownTitle(value) });
   }
 
   return (
     <DashboardShell
       active="issues"
       title="오늘 이슈 블로그 작성"
-      subtitle="이슈 선정, 플랫폼별 본문, 썸네일 생성까지 한 번에 정리합니다."
+      subtitle="검색 수요가 이어질 이슈 선정부터 네이버 본문과 썸네일 생성까지 한 번에 정리합니다."
     >
       <WorkspaceHeader
         status={displayStatus}
@@ -243,23 +202,14 @@ export default function IssueWriterPage() {
         usage={result?.usage}
         actions={
           <>
-            <SegmentButton type="button" active={active === "naver"} onClick={() => setActive("naver")}>
-              네이버 한국어
-            </SegmentButton>
-            <SegmentButton type="button" active={active === "blogger"} onClick={() => setActive("blogger")}>
-              Blogger English
-            </SegmentButton>
             <Button type="button" onClick={handleCopy} disabled={!result}>
               복사
             </Button>
             <Button type="button" onClick={handleGenerateImage} disabled={!result || isImageGenerating}>
-              {isImageGenerating ? "이미지 생성 중" : "AI 이미지"}
+              {isImageGenerating ? "이미지 생성 중" : "요약 이미지"}
             </Button>
             <Button type="button" onClick={handleNaverWrite} disabled={!result || isWriting}>
               네이버 글쓰기
-            </Button>
-            <Button type="button" onClick={handleBloggerWrite} disabled={!result || isWriting}>
-              Blogger 발행
             </Button>
           </>
         }
@@ -288,7 +238,7 @@ export default function IssueWriterPage() {
             <Button variant="primary" type="submit" disabled={isGenerating}>
               {isGenerating ? "생성 중..." : "오늘 이슈 글 생성"}
             </Button>
-            {isGenerating ? <LoadingNotice>하루 전 이슈를 검색하고 글을 생성하는 중입니다.</LoadingNotice> : null}
+            {isGenerating ? <LoadingNotice>오늘 이슈 후보를 검색하고 글을 생성하는 중입니다.</LoadingNotice> : null}
           </form>
 
           {result ? (
@@ -297,7 +247,15 @@ export default function IssueWriterPage() {
               <h3>{result.selectedIssue}</h3>
               <p>{result.reason}</p>
               {result.savedMarkdownRelativePath ? <p>Markdown 저장: {result.savedMarkdownRelativePath}</p> : null}
-              {imageUrl ? <img className="issue-image" src={imageUrl} alt="AI 생성 이슈 썸네일" /> : null}
+              {imageUrl ? (
+                <Image
+                  className="issue-image"
+                  src={imageUrl}
+                  alt="이슈 요약 썸네일"
+                  width={1024}
+                  height={1536}
+                />
+              ) : null}
             </SummaryCard>
           ) : null}
         </ControlPanel>

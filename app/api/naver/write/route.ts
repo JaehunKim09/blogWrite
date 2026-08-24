@@ -16,18 +16,28 @@ type WriteRequest = {
   body?: string;
   imagePaths?: string[];
   categoryName?: string;
+  visibility?: "PUBLIC" | "PRIVATE";
   publish?: boolean;
 };
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as WriteRequest;
+  const body = (await request.json().catch(() => null)) as WriteRequest | null;
 
-  if (!body.body?.trim()) {
+  if (!body?.body?.trim()) {
     return NextResponse.json({ error: "블로그 본문 내용이 필요합니다." }, { status: 400 });
+  }
+
+  if (body.visibility !== undefined && body.visibility !== "PUBLIC" && body.visibility !== "PRIVATE") {
+    return NextResponse.json({ error: "visibility는 PUBLIC 또는 PRIVATE여야 합니다." }, { status: 400 });
+  }
+
+  if (body.imagePaths !== undefined && (!Array.isArray(body.imagePaths) || body.imagePaths.some((value) => typeof value !== "string"))) {
+    return NextResponse.json({ error: "imagePaths는 문자열 배열이어야 합니다." }, { status: 400 });
   }
 
   const title = body.title?.trim() || "제목 없음";
   const content = body.body.trim();
+  const imagePaths = body.imagePaths ?? [];
   const publishRequested = body.publish === true;
   const record = await createBlogPostRecord({
     contentType: body.contentType,
@@ -35,7 +45,7 @@ export async function POST(request: Request) {
     blogIdentifier: body.blogId,
     title,
     content,
-    imagePaths: body.imagePaths,
+    imagePaths,
     publishRequested,
   });
 
@@ -44,8 +54,9 @@ export async function POST(request: Request) {
       blogId: body.blogId,
       title,
       body: content,
-      imagePaths: body.imagePaths ?? [],
+      imagePaths,
       categoryName: body.categoryName?.trim(),
+      visibility: body.visibility,
       publish: publishRequested,
     });
     const savedRecord = await completeBlogPostRecord(record.id, result);
