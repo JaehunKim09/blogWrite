@@ -151,6 +151,11 @@ def download_images(images, folder):
 
 def infer_store(title, paras):
     body='\n'.join(paras)
+    if '빕스' in title or 'VIPS' in title or '빕스 송파 현대 가든파이브점' in body or '가든파이브빕스' in body: return '빕스','VIPS Garden Five'
+    if '함지가든' in title or '함지가든' in body or '오삼불고기' in title or '오삼불고기' in body: return '함지가든','Hamji Garden'
+    if '초밥에진심' in title or '초밥에 진심' in title or '초밥에진심' in body or '초밥에 진심' in body: return '초밥에진심','Chobape Jinsim'
+    if '산체스커피' in title or '산체스 커피' in title or '산체스커피' in body or '산체스 커피' in body or '두쫀쿠' in title or '두쫀쿠' in body: return '산체스커피','Sanchez Coffee'
+    if '우모크' in title or '우모크' in body: return '우모크','Umok'
     if '툇마루집된장예술' in title or '툇마루집 된장예술' in title or '툇마루집된장예술' in body or '툇마루집 된장예술' in body: return '툇마루집된장예술','Toetmarujip Doenjang Yesul'
     if '남산 원조 돈까스' in title or '남산돈가스' in title or '남산돈까스' in title or '남산돈가스전문점' in body or '남산돈까스전문점' in body or '돈가스소파로23' in body: return '남산돈가스전문점','Namsan Donkatsu Sopa-ro 23'
     if '카페 마뫼' in title or '카페마뫼' in title or '마뫼' in title or '카페 마뫼' in body or '카페마뫼' in body or '마뫼' in body: return '마뫼','Mamoe Cafe'
@@ -167,6 +172,7 @@ def infer_store(title, paras):
     if '맥켄치킨' in title or '맥켄 치킨' in title or '맥켄치킨' in body or '맥켄 치킨' in body: return '맥켄치킨','Macken Chicken'
     if '소이연남' in title or '소이 연남' in title or '소이연남' in body or '소이 연남' in body: return '소이연남','Soi Yeonnam'
     if '봉미당' in title or '봉미당' in body: return '봉미당','Bomidang'
+    if '국가공인진갈비' in title or '국가공인 진갈비' in title or '국가공인진갈비' in body or '천상현 쉐프님 고기집' in body: return '국가공인진갈비','Gukga Gongin Jingalbi'
     if '을지면옥' in title or '을지 면옥' in title or '을지면옥' in body or '을지 면옥' in body: return '을지면옥','Eulji Myeonok'
     if '폴바셋' in title or '폴 바셋' in title or '폴바셋' in body or '폴 바셋' in body: return '폴바셋','Paul Bassett'
     if '롯데월드몰 푸드코트' in title or '롯데마트 안에있는 푸드코트' in body or '가마솥국밥보쌈' in body: return '가마솥국밥보쌈','Gamasot Gukbap Bossam'
@@ -3283,6 +3289,326 @@ def make_article(post, saved):
 <p>#KoreaFood #BundangFood #MigeumStation #SeongnamFood #JapaneseFoodInKorea #Sukiyaki #MilleFeuilleNabe #SoloDiningKorea #KoreanRestaurant #FoodInKorea #KoreaTravelFood</p>
 """.strip()
         return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'13,000 won'}
+    if store_ko == '국가공인진갈비':
+        blogger_title='Gukga Gongin Jingalbi Seongnam Review: Chef Cheon Sang-hyun Korean BBQ, C Set Price and Parking'
+        search_desc='English review of Gukga Gongin Jingalbi Seongnam (천상현 국가공인진갈비 성남점), based on a 2026 Naver family visit with Korean BBQ, shabu-shabu, C set price, parking, address, phone and map.'
+        labels=['Seongnam Restaurants','Korean BBQ','Galbi','Family Restaurant','Korea Food','Gukga Gongin Jingalbi','성남맛집']
+        alts=[
+            'Gukga Gongin Jingalbi Seongnam restaurant sign or exterior at Save Zone',
+            'Interior or table setup at Gukga Gongin Jingalbi Seongnam',
+            'Korean BBQ grill setup for galbi at Gukga Gongin Jingalbi',
+            'Raw galbi or beef cuts served for the C set',
+            'Grilled beef or pork galbi over charcoal at the Seongnam restaurant',
+            'Side dishes and dipping sauces for Korean BBQ in Seongnam',
+            'Shabu-shabu setup available with the Korean BBQ meal',
+            'Additional table photo from the Gukga Gongin Jingalbi family visit',
+            'Naver source image from the Cheon Sang-hyun Korean BBQ review'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Restaurant:</strong> Gukga Gongin Jingalbi Seongnam (천상현 국가공인진갈비 성남점)</li>
+<li><strong>Area:</strong> Seongnam, Gyeonggi-do, based on the source title and body.</li>
+<li><strong>Specific location from the source:</strong> basement level 2 of Save Zone Seongnam.</li>
+<li><strong>Parking:</strong> The source states 3 hours of free parking.</li>
+</ul>'''
+        content=f"""
+<p>Gukga Gongin Jingalbi Seongnam (천상현 국가공인진갈비 성남점) is a Korean BBQ restaurant connected in the source post with Chef Cheon Sang-hyun (천상현), described as a former Blue House chef and a <em>Culinary Class Wars</em> figure. This English migration is based on a New Year’s Day family meal with the writer, his wife, and his father, focusing on the C set, charcoal-grilled meat, shabu-shabu, parking, and the Save Zone basement location.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>Visit Context: A Family Meal After Watching Culinary Class Wars</h2>
+<p>The writer says he and his wife had been watching <em>Culinary Class Wars</em> after work on Tuesdays, which made them curious about restaurants run by the chefs from the show. On New Year’s Day, while looking for a place to eat with his father, he happened to find this Cheon Sang-hyun Korean BBQ restaurant.</p>
+<p>The source frames this as a family meal rather than a luxury tasting-menu visit. The restaurant sold both pork and beef, and the notable format was that diners could grill meat while also eating shabu-shabu.</p>
+{''.join(img_html[2:4])}
+<h2>Location, Parking and Scale</h2>
+<p>The Naver place block identifies the restaurant as <strong>Gukga Gongin Jingalbi Seongnam (천상현 국가공인진갈비 성남점)</strong> at <strong>B2, Save Zone Seongnam, 337 Sanseong-daero, Sujeong-gu, Seongnam-si, Gyeonggi-do</strong>, with phone number <strong>031-730-1892</strong>. The original post also says the restaurant is on basement level 2 of Save Zone and has a large 150-pyeong scale.</p>
+<p>Parking is one of the clearest practical details from the source: the post states that <strong>3 hours of free parking</strong> were available. Current parking rules and business hours should still be checked before visiting, because this migration only preserves what the Naver post provided.</p>
+<h2>What We Ordered: C Set for Three People</h2>
+<p>The table ordered the <strong>C set</strong>. The source states the visit-time price as <strong>93,700 won</strong>. It also notes that the restaurant had a wide price range, from individual items to set menus, so the writer felt it could work for couples, families, or friends.</p>
+<p>The writer’s father arrived earlier than the appointment time and had already started eating some of the meat, so the source photos did not capture every item from the beginning. The remaining pieces looked to the writer like saeng wang galbi and galbisal, while he also remembered eating salchisal that had already been grilled.</p>
+{''.join(img_html[4:7])}
+<h2>Taste Notes: Charcoal-Grilled Galbi and Beef</h2>
+<p>The strongest food note is positive: both the writer and his wife thought the salchisal tasted very good. The source says the charcoal grilling naturally made the meat delicious, and the final impression praised not only the flavor but also the meat quality and the seasoning on the marinated galbi.</p>
+<p>Because the writer says he became busy eating and stopped taking photos, this review does not pretend to have a full course-by-course breakdown. It keeps the focus on the source facts: C set, charcoal-grilled meat, galbi-style cuts, salchisal, and a generally satisfying meat quality.</p>
+{''.join(img_html[7:])}
+<h2>Shabu-Shabu and One Small Disappointment</h2>
+<p>A distinctive part of the restaurant was the option to eat shabu-shabu together with the grilled meat. The post says there was a place where shabu-shabu could be prepared, which makes the restaurant feel more flexible than a simple grill-only Korean BBQ spot.</p>
+<p>The one complaint was practical rather than about taste: the writer felt the shabu-shabu ingredients were not refilled smoothly. If that part matters to you, it may be worth asking staff about the current refill system before ordering.</p>
+<h2>Practical Tips Before Visiting</h2>
+<ul>
+<li>The source visit was a family meal with three people and the order was the C set.</li>
+<li>The visit-time C set price was 93,700 won.</li>
+<li>The source states 3 hours of free parking at Save Zone Seongnam.</li>
+<li>The restaurant is described as basement level 2 of Save Zone Seongnam and about 150 pyeong in scale.</li>
+<li>The source liked the meat quality, charcoal-grilled flavor, and marinated galbi seasoning.</li>
+<li>Current hours, holidays, and updated prices were not verified in the source post.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing Korean meat restaurants and family meals around Seoul and Seongnam, see <a href="https://hunystyload.blogspot.com/2026/07/seohyeon-silbi-bundang-review-ogyeopsal.html">Seohyeon Silbi Bundang Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/macken-chicken-moran-station-review.html">Macken Chicken Moran Station Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/kang-min-ju-ui-deulbap-gwangju-review.html">Kang Min-ju-ui Deulbap Gwangju Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Gukga Gongin Jingalbi Seongnam (천상현 국가공인진갈비 성남점) comes across as a practical Korean BBQ choice for a family meal in Seongnam, especially if you want grilled meat with a shabu-shabu option. Based on the source visit, the key points are the C set at 93,700 won, 3 hours of free parking, the Save Zone basement location, and a positive impression of the charcoal-grilled meat quality and galbi seasoning.</p>
+<p>#KoreaFood #SeongnamFood #KoreanBBQ #Galbi #KoreanRestaurant #GukgaGonginJingalbi #CulinaryClassWars #FoodInKorea #KoreaTravelFood #FamilyRestaurantKorea #KoreanBeef</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'93,700 won'}
+    if store_ko == '우모크':
+        blogger_title='Umok Apgujeong Rodeo Review: Hanwoo Omakase Dinner, Prices and Anniversary Tips'
+        search_desc='English review of Umok (한우오마카세 우모크) in Apgujeong Rodeo, based on a 2026 Naver anniversary dinner with Hanwoo omakase prices, corkage, meat pie add-on, address, phone and map.'
+        labels=['Apgujeong Restaurants','Gangnam Restaurants','Seoul Restaurants','Hanwoo Omakase','Korean Beef','Anniversary Dinner','우모크']
+        alts=[
+            'Umok Hanwoo omakase entrance or sign near Apgujeong Rodeo in Gangnam',
+            'Basement dining counter and grill setup at Umok Hanwoo omakase',
+            'Hanwoo beef cuts shown before the omakase course at Umok',
+            'Umok menu or price information showing lunch and dinner courses',
+            'Duckhorn Merlot bottle chilled for the anniversary dinner at Umok',
+            'Small bites and appetizers at the start of the Umok Hanwoo omakase',
+            'Fire show for upjinsal beef during the Umok omakase dinner',
+            'Grilled upjinsal beef with pasta from the Umok dinner course',
+            'Second flame-grilling moment during the Hanwoo omakase at Umok',
+            'Tenderloin course at Umok Hanwoo omakase in Apgujeong',
+            'Added meat pie course at Umok Hanwoo omakase',
+            'Palate cleanser or course transition during the Umok dinner',
+            'Rice pot course presentation at Umok in Gangnam',
+            'One-bowl rice course served as part of the Umok dinner set',
+            'Soup served with the rice course at Umok Hanwoo omakase',
+            'Anniversary cake prepared for the couple at Umok',
+            'Small anniversary event or dessert moment at Umok',
+            'Additional original Naver source photo from the Umok anniversary dinner',
+            'Umok Hanwoo omakase final course or table photo from the visit',
+            'Closing source photo from the Umok Apgujeong Rodeo review'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Restaurant:</strong> Umok (한우오마카세 우모크)</li>
+<li><strong>Area:</strong> Apgujeong Rodeo / Gangnam, Seoul, based on the source title and body.</li>
+<li><strong>Transit:</strong> The source says it felt about a 10-minute walk from Apgujeong Rodeo Station, but no exit number was provided.</li>
+<li><strong>Parking:</strong> Not mentioned in the source post.</li>
+</ul>'''
+        content=f"""
+<p>Umok (한우오마카세 우모크) is a Hanwoo omakase restaurant in Gangnam that the original Naver writer visited with his wife for their wedding anniversary. This English migration is based on the January 2026 source post and focuses on the anniversary dinner experience, visit-time course prices, corkage note, meat pie add-on, and the practical Apgujeong Rodeo access details that were actually written in the source.</p>
+{location_html}
+{''.join(img_html[:3])}
+<h2>Visit Context: Wedding Anniversary Hanwoo Omakase</h2>
+<p>The writer introduces Umok as the place he visited with his wife for their wedding anniversary. He says the visit happened a little before the post was written, but he still wanted to share it because the meal was memorable.</p>
+<p>The restaurant was in the basement. The source says he initially had a little trouble finding the entrance, but once he went down, the central grilling area immediately made a strong impression.</p>
+<h2>Location, Map and Access</h2>
+<p>The Naver place block identifies the restaurant as <strong>Hanwoo Omakase Umok (한우오마카세 우모크)</strong> at <strong>B2, 22, Eonju-ro 170-gil, Gangnam-gu, Seoul</strong>, with phone number <strong>0507-1370-1488</strong>. The source says it felt roughly a 10-minute walk from Apgujeong Rodeo Station, but it does not confirm an exit number, parking, current holidays, or updated course times.</p>
+{''.join(img_html[3:5])}
+<h2>Visit-Time Prices and Corkage</h2>
+<p>The source lists the course prices as follows:</p>
+<ul>
+<li><strong>Lunch:</strong> 70,000 won.</li>
+<li><strong>Dinner counter:</strong> 100,000 won.</li>
+<li><strong>Dinner:</strong> 140,000 won.</li>
+<li><strong>Corkage:</strong> one bottle free, according to the source post.</li>
+</ul>
+<p>The couple brought Duckhorn Merlot, which the writer says his wife had recently been into. Staff chilled the wine, and drinking it slightly cool made the meal even better for him.</p>
+{''.join(img_html[5:8])}
+<h2>Course Flow: Beef Cuts, Small Bites and Fire Shows</h2>
+<p>Before the omakase started, the restaurant showed the beef cuts that would be served that day. The writer’s reaction was simple: even at a glance, the meat looked delicious.</p>
+<p>The early part of the meal included small bites and appetizers. During the course, staff performed a flame-grilling show for upjinsal, a rich beef cut. The writer enjoyed that the dinner was not only about eating; it also felt visually entertaining in a way he did not usually experience at sushi omakase.</p>
+{''.join(img_html[8:12])}
+<h2>Memorable Dishes: Upjinsal, Pasta, Tenderloin and Meat Pie</h2>
+<p>The source specifically mentions soft, melt-in-the-mouth upjinsal served with pasta. The couple also added the meat pie, which the writer says many guests seemed to choose. He remembered the tenderloin, meat pie, and cleanser course as especially good.</p>
+<p>Because this is a source-limited migration, it does not invent a full course-by-course tasting menu. The strongest preserved details are the visible beef-cut presentation, the flame shows, the upjinsal and pasta, the tenderloin, and the optional meat pie add-on.</p>
+{''.join(img_html[12:17])}
+<h2>Rice Course and Anniversary Event</h2>
+<p>For the rice-pot course, a staff member even helped take a video while the pot was presented. The writer clarifies that guests did not eat the whole pot; instead, one bowl was served as part of a set meal. He especially remembered the soup as very tasty.</p>
+<p>The anniversary detail made the night feel personal. Since the couple mentioned their wedding anniversary, the restaurant prepared a small event and the writer also photographed the anniversary cake.</p>
+{''.join(img_html[17:])}
+<h2>Practical Tips Before Visiting</h2>
+<ul>
+<li>This source visit was a wedding-anniversary dinner for the writer and his wife.</li>
+<li>The source says Apgujeong Rodeo Station was not far, roughly about a 10-minute walk, but no exit number was confirmed.</li>
+<li>The restaurant is in the basement, and the entrance may take a moment to find on a first visit.</li>
+<li>Visit-time prices in the source were 70,000 won for lunch, 100,000 won for dinner counter, and 140,000 won for dinner.</li>
+<li>The source states one bottle of corkage was free and that the couple added the meat pie.</li>
+<li>Current prices, reservation rules, parking, and opening days were not independently verified here.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing Korean beef and special-occasion meals around Seoul and Gyeonggi-do, see <a href="https://hunystyload.blogspot.com/2026/08/gukga-gongin-jingalbi-seongnam-review.html">Gukga Gongin Jingalbi Seongnam Review</a>, <a href="https://hunystyload.blogspot.com/2026/07/seohyeon-silbi-bundang-review-ogyeopsal.html">Seohyeon Silbi Bundang Review</a>, and <a href="https://hunystyload.blogspot.com/2026/07/pyeonggaok-pangyo-review-eobokjaengban.html">Pyeonggaok Pangyo Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Umok (한우오마카세 우모크) comes across as a satisfying Hanwoo omakase choice for an anniversary or special dinner near Apgujeong Rodeo. Based on the source visit, the strongest reasons to remember it are the basement counter atmosphere, the visually enjoyable fire shows, the upjinsal and pasta, the optional meat pie, the free one-bottle corkage note, and the small anniversary event that made the meal feel personal.</p>
+<p>#KoreaFood #SeoulFood #ApgujeongRestaurants #GangnamRestaurants #HanwooOmakase #KoreanBeef #Umok #AnniversaryDinner #KoreanFineDining #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'100,000 won'}
+    if store_ko == '산체스커피':
+        blogger_title='Sanchez Coffee Songpa Review: Dubai Chewy Cookies, Americano and Delivery Price'
+        search_desc='English cafe review of Sanchez Coffee (산체스커피) in Songpa, based on a 2026 Naver delivery visit trying Dubai chewy cookies, Americano, 15,900 won order price, address and map notes.'
+        labels=['Songpa Cafes','Seoul Cafes','Korea Cafes','Korean Dessert','Dubai Chocolate','Coffee in Korea','산체스커피']
+        alts=[
+            'Sanchez Coffee delivery package with Dubai chewy cookies and Americano',
+            'Two Dubai chewy cookies and Americano order from Sanchez Coffee',
+            'Dubai chewy cookie close-up with cocoa outside and pistachio cream filling',
+            'Inside of the chewy Dubai-style cookie with pistachio cream and kadaif texture',
+            'Coffee and Dubai chewy cookie pairing from Sanchez Coffee in Songpa'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Cafe:</strong> Sanchez Coffee (산체스커피)</li>
+<li><strong>Area:</strong> Songpa / Samjeon-dong, Seoul, based on the source hashtags.</li>
+<li><strong>Important source note:</strong> The Naver map block points to the main branch, but the writer says the delivery order came from a different location that did not appear on Naver Map.</li>
+<li><strong>Parking / transit:</strong> Not mentioned in the source post.</li>
+</ul>'''
+        content=f"""
+<p>Sanchez Coffee (산체스커피) is the cafe brand behind this short Songpa dessert review, focused on the trendy Dubai chewy cookie known in Korean shorthand as <strong>dujjonku (두쫀쿠)</strong>. This English migration is based on a January 2026 Naver delivery order: two Dubai chewy cookies plus an Americano for <strong>15,900 won</strong>, ordered because nearby cafes had already sold out.</p>
+{location_html}
+<p><strong>Source location caution:</strong> the Naver map block identifies Sanchez Coffee main branch (산체스커피 본점) at 3, Seongnaecheon-ro 8-gil, Songpa-gu, Seoul. However, the original writer clearly says the actual Coupang Eats delivery branch seemed to be a different location that was not shown on Naver Map, so this post does not pretend the delivery came from the mapped main branch.</p>
+{''.join(img_html[:2])}
+<h2>How the Writer Found the Dubai Chewy Cookie</h2>
+<p>The original post starts with the trend itself: Dubai chewy cookies were popular at the time, and the writer wanted to try them too. He first considered going to a nearby cafe, but after calling, found that everything was sold out.</p>
+<p>Instead of giving up, he searched through Coupang Eats and found a place that could still take the order. Since Sanchez Coffee was a cafe he occasionally ordered from when he wanted coffee without going outside, he ordered immediately after seeing the Dubai chewy cookie on the menu.</p>
+<h2>Order and Visit-Time Price</h2>
+<ul>
+<li><strong>Order:</strong> two Dubai chewy cookies (두바이쫀득쿠키 / 두쫀쿠) plus one Americano.</li>
+<li><strong>Source-stated price:</strong> 15,900 won.</li>
+<li><strong>Ordering method:</strong> delivery through Coupang Eats, based on the source text.</li>
+<li><strong>Value impression:</strong> the writer felt it was definitely not a cheap order.</li>
+</ul>
+{''.join(img_html[2:])}
+<h2>Taste: Better Than the Dubai Chocolate Trend?</h2>
+<p>The writer had also tried Dubai chocolate when that trend was popular, and personally thought this chewy-cookie version was a little better. The reason was texture: marshmallow gave the cookie a chewy feeling that reminded him of eating chapssaltteok, a Korean glutinous rice cake.</p>
+<p>His description is vivid and useful for English readers: imagine a chewy rice-cake-like bite with cocoa on the outside, then pistachio cream and kadaif inside instead of red bean paste. He adds that drinking coffee with it made the dessert taste even better.</p>
+<h2>Practical Tips Before Ordering</h2>
+<ul>
+<li>If this dessert is trending again, nearby cafes may sell out quickly, so calling ahead can save time.</li>
+<li>The source order was delivery, not an in-store cafe visit.</li>
+<li>The Naver map block is for Sanchez Coffee main branch, but the writer says the actual delivery location was different and not visible on Naver Map.</li>
+<li>The source does not verify current menu availability, current prices, parking, business hours, or subway access.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing Korean cafe desserts and quick snacks, see <a href="https://hunystyload.blogspot.com/2026/08/cafe-jeongsun-moran-review-coffee-rice.html">Cafe Jeongsun Moran Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/mamoe-cafe-namsan-review-einspanner.html">Mamoe Cafe Namsan Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/starbucks-pangyo-station-ro-review.html">Starbucks Pangyo Station-ro Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Sanchez Coffee’s Dubai chewy cookie order was a small but memorable delivery dessert experience. Based on the source post, the strongest points are the chewy marshmallow texture, the pistachio cream and kadaif filling, the cocoa-coated rice-cake-like impression, and the way it paired nicely with an Americano.</p>
+<p>#KoreaCafe #SeoulCafe #SongpaCafe #SanchezCoffee #DubaiChocolate #DubaiCookie #KoreanDessert #CoffeeInKorea #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'15,900 won'}
+    if store_ko == '초밥에진심':
+        blogger_title='Chobape Jinsim Gangnam Jagok Review: Conveyor Belt Sushi, Plate Prices, Beer and Parking'
+        search_desc='English review of Chobape Jinsim (초밥에진심) Gangnam Jagok branch, based on a January 2026 Naver visit with conveyor belt sushi, 1,950 won and 3,000 won plates, beer, kiosk ordering, address, and 2-hour free parking.'
+        labels=['Gangnam Restaurants','Seoul Restaurants','Sushi in Korea','Conveyor Belt Sushi','Japanese Food','Korea Food','초밥에진심']
+        alts=[
+            'Chobape Jinsim Gangnam Jagok branch sign or exterior from the sushi visit',
+            'Conveyor belt sushi plate at Chobape Jinsim in Jagok-dong',
+            'Blue plate sushi from Chobape Jinsim conveyor belt sushi restaurant',
+            'Wooden plate sushi at Chobape Jinsim Gangnam Jagok branch',
+            'Beer served with conveyor belt sushi at Chobape Jinsim',
+            'Assorted sushi plates from the rainy-day dinner visit',
+            'Additional sushi order from Chobape Jinsim in Gangnam',
+            'Close-up of sushi rice and topping at the Jagok-dong sushi restaurant',
+            'Conveyor belt sushi meal with beer pairing in Seoul',
+            'Second round of sushi plates during the Chobape Jinsim dinner',
+            'Kiosk or table ordering setup at Chobape Jinsim',
+            'Restaurant information or notice from Chobape Jinsim',
+            'Additional original Naver sushi photo from Chobape Jinsim',
+            'Additional conveyor belt sushi plate from the source visit',
+            'Additional sushi and beer dinner photo from Chobape Jinsim',
+            'Final notice or source photo from the Chobape Jinsim visit'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Restaurant:</strong> Chobape Jinsim (초밥에진심)</li>
+<li><strong>Branch:</strong> Gangnam Jagok branch, based on the source title and hashtags.</li>
+<li><strong>Parking:</strong> The source post says parking was free for 2 hours.</li>
+<li><strong>Nearest subway station:</strong> Not confirmed from the source post.</li>
+</ul>'''
+        content=f"""
+<p>Chobape Jinsim Gangnam Jagok branch (초밥에진심 회전초밥 강남자곡점) is a conveyor belt sushi restaurant in Jagok-dong, Gangnam. This English migration is based on a January 2026 rainy-day dinner visit: the writer wanted beer after work, decided sushi would pair better than beer alone, and went to the conveyor belt sushi spot near home for a second visit.</p>
+{location_html}
+<p><strong>Source parking note:</strong> the original Naver post states that parking was free for 2 hours. Current parking validation rules may change, so this is preserved as a source-visit detail rather than a current guarantee.</p>
+{''.join(img_html[:4])}
+<h2>Rainy-Day Visit Context</h2>
+<p>The source begins with the weather: it felt like rain or snow on the way home, and that changed the writer’s mood. He suddenly wanted beer, but beer alone felt a little empty, so sushi came to mind.</p>
+<p>The restaurant was described as a neighborhood conveyor belt sushi place near the writer’s home. He had seen many customers while passing by, and this visit was already his second time there.</p>
+<h2>Location and Map Details</h2>
+<p>The Naver map block identifies the branch as <strong>Chobape Jinsim Conveyor Belt Sushi Gangnam Jagok Branch (초밥에진심 회전초밥 강남자곡점)</strong> at <strong>B-dong 103 and 104, 227, Bamgogae-ro, Gangnam-gu, Seoul</strong>, with phone number <strong>0507-1424-7669</strong>. The source does not confirm the nearest subway station, business hours, or exact walking route, so those details are not invented here.</p>
+{''.join(img_html[4:8])}
+<h2>Plate Prices and Beer From the Source Visit</h2>
+<ul>
+<li><strong>Blue plate:</strong> 1,950 won during the source visit.</li>
+<li><strong>Wooden plate:</strong> 3,000 won during the source visit.</li>
+<li><strong>Beer 300cc:</strong> 2,900 won during the source visit.</li>
+<li><strong>Parking:</strong> 2 hours free, according to the source post.</li>
+</ul>
+<p>The original writer calls the restaurant affordable for tasty sushi. Because this is a migration of a specific January 2026 visit, the prices above should be read as visit-time prices, not as a current menu guarantee.</p>
+{''.join(img_html[8:12])}
+<h2>Sushi Taste Notes</h2>
+<p>The review is casual but clearly positive. The writer says the sushi rice seasoning felt just right, and the rice portion seemed moderate, maybe even slightly small. That smaller-feeling rice portion made it easy to keep eating plate after plate.</p>
+<p>The post also makes the beer pairing clear: “sushi goes with beer.” Some wooden-plate sushi was eaten too, but the writer says there were fewer photos because the sushi was too tasty—or because he was too hungry.</p>
+<h2>Ordering Tip: Use the Seat Kiosk</h2>
+<p>If the sushi you want is not moving on the conveyor belt, the source says you can order from the kiosk in front of your seat. That makes the restaurant easier to use even when the belt does not have the exact item you are craving.</p>
+{''.join(img_html[12:])}
+<h2>Practical Tips Before Visiting</h2>
+<ul>
+<li>This is a casual conveyor belt sushi option in Jagok-dong, Gangnam.</li>
+<li>The source visit lists blue plates at 1,950 won, wooden plates at 3,000 won, and 300cc beer at 2,900 won.</li>
+<li>The writer found the sushi rice seasoning balanced and the portion easy to keep eating.</li>
+<li>Seat kiosk ordering was available when desired sushi was not on the belt.</li>
+<li>The source says parking was free for 2 hours, but current rules should be checked on site.</li>
+<li>Current hours and nearest-station access were not confirmed from the source post.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing sushi and casual Japanese-style meals around Seoul and Bundang, see <a href="https://hunystyload.blogspot.com/2026/07/barun-sushi-pangyo-review-baekhyeon.html">Barun Sushi Pangyo Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/soi-yeonnam-seohyeon-station-review.html">Soi Yeonnam Seohyeon Station Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/two-cook-jeongja-review-couple-set.html">Two Cook Jeongja Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Chobape Jinsim Gangnam Jagok branch (초밥에진심 회전초밥 강남자곡점) comes across as a convenient neighborhood sushi stop for a rainy-day dinner with beer. Based on the source visit, the strongest practical details are the affordable plate prices, the 2-hour free parking note, the balanced sushi rice, and the ability to order from the seat kiosk when the conveyor belt does not have what you want.</p>
+<p>#KoreaFood #SeoulFood #GangnamRestaurants #JagokDong #SushiInKorea #ConveyorBeltSushi #ChobapeJinsim #JapaneseFoodKorea #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'1,950 won'}
+    if store_ko == '함지가든':
+        blogger_title='Hamji Garden Gwacheon Review: Osam Bulgogi, Prices, Parking and Seoul Race Park View'
+        search_desc='English review of Hamji Garden (함지가든) in Gwacheon, based on a January 2026 after-work group dinner with osam bulgogi, menu prices, free parking, address, phone and map.'
+        labels=['Gwacheon Restaurants','Gyeonggi Restaurants','Korean Restaurant','Osam Bulgogi','Korean BBQ','Korea Food','함지가든']
+        alts=[
+            'Hamji Garden restaurant exterior or sign near Seoul Race Park in Gwacheon',
+            'Osam bulgogi with pork and squid at Hamji Garden in Gwacheon',
+            'Side dishes and ssam vegetables served with osam bulgogi',
+            'Menu board or table setting from Hamji Garden Gwacheon'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Restaurant:</strong> Hamji Garden (함지가든)</li>
+<li><strong>Area:</strong> Gwacheon, Gyeonggi-do, near the Seoul Race Park parking area based on the source post.</li>
+<li><strong>Parking:</strong> The source says free parking was available at the restaurant's first-floor parking area.</li>
+</ul>'''
+        content=f"""
+<p>Hamji Garden (함지가든) is a Korean restaurant in Gwacheon that the original Naver post visited for a sudden after-work group dinner. The useful takeaway for English readers is practical: this was a coworker-recommended local spot near the Seoul Race Park parking area, with osam bulgogi, listed menu prices, and free parking mentioned in the source.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>Visit Context: A Quick After-Work Group Dinner</h2>
+<p>The writer says he went to Hamji Garden after work for an unplanned company dinner. What made the place more trustworthy in the source was that nearby office workers recommended it as a good local restaurant.</p>
+<p>The restaurant view was described in a very concrete way: from inside, it looked directly toward the Seoul Race Park parking lot. On this weekday visit, only the second floor seemed to be open, while the writer guessed the first floor might open on weekends. This Blogger version keeps that as a source-visit observation, not a current operating rule.</p>
+<h2>Menu Prices From the Source Visit</h2>
+<ul>
+<li><strong>Duck roast (오리로스):</strong> 45,000 won.</li>
+<li><strong>Osam bulgogi (오삼불고기):</strong> 45,000 won.</li>
+<li><strong>Samgyeopsal (삼겹살):</strong> 15,000 won.</li>
+</ul>
+<p>The source also says the menu included simpler meal-style dishes beyond the larger shared dishes. A coworker told the writer that the kimchi jjigae and sundubu were also good, but those were not ordered in this visit, so they are kept only as a next-time note.</p>
+{''.join(img_html[2:])}
+<h2>What We Ordered: Osam Bulgogi</h2>
+<p>The table ordered <strong>osam bulgogi (오삼불고기)</strong>, a spicy Korean stir-fry usually built around squid and pork belly. The writer’s reaction was positive: there was a generous amount of meat, the squid pieces were substantial, and the portion was enough for four men.</p>
+<p>The side dishes were described as simple rather than elaborate. The best way to eat the dish in the source was to wrap the osam bulgogi in ssam vegetables, which made the meal tastier and more balanced.</p>
+<h2>Parking and Practical Access Notes</h2>
+<p>The original post clearly marks free parking as available. The writer says visitors can park on the first floor of the restaurant building, and that it looked like more cars could fit than expected. He also notes that even if the restaurant parking is full, there seemed to be many other parking options nearby.</p>
+<p>The Naver map block identifies Hamji Garden (함지가든) at <strong>39, Maldure-ro, Gwacheon-si, Gyeonggi-do</strong>, with phone number <strong>02-503-5262</strong>. The source does not verify nearest subway station, exact walking time, current hours, holidays, or updated prices, so those details are not invented here.</p>
+<h2>Practical Tips Before Visiting</h2>
+<ul>
+<li>Good fit from the source: after-work group dinner, especially if your group wants a shared Korean spicy stir-fry dish.</li>
+<li>The reviewed dish was osam bulgogi, listed at 45,000 won during the January 2026 source visit.</li>
+<li>Free parking was available at the restaurant according to the source post.</li>
+<li>Kimchi jjigae and sundubu were mentioned by a coworker as good options, but they were not personally reviewed in this post.</li>
+<li>Check current hours and prices separately before visiting, because this migration preserves only the source facts.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing Korean restaurants for groups, see <a href="https://hunystyload.blogspot.com/2026/08/gukga-gongin-jingalbi-seongnam-review.html">Gukga Gongin Jingalbi Seongnam Review</a>, <a href="https://hunystyload.blogspot.com/2026/07/seohyeon-silbi-bundang-review-ogyeopsal.html">Seohyeon Silbi Bundang Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/kang-min-ju-ui-deulbap-gwangju-review.html">Kang Min-ju-ui Deulbap Gwangju Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Hamji Garden (함지가든) comes across as a practical Gwacheon Korean restaurant for a casual group meal near the Seoul Race Park parking area. Based on the source visit, the strongest reasons to consider it are the hearty osam bulgogi, the coworker recommendation, the listed 45,000 won shared-dish price, and the convenient free-parking note.</p>
+<p>#KoreaFood #GwacheonRestaurants #GyeonggiFood #KoreanRestaurant #OsamBulgogi #KoreanBBQ #SeoulRaceParkFood #FoodInKorea #KoreaTravelFood #WhereToEatInKorea</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'45,000 won'}
     raise RuntimeError('No article template for this post yet: '+title_ko)
 
 
@@ -3313,7 +3639,6 @@ def verify(url,title,img_count,phrase=None):
     r=requests.get(url,headers=HEAD,timeout=40)
     text=r.text
     phrases=[phrase] if phrase else []
-    phrases.extend(['Classico burger','Kapano','Milguksu','hwangtae noodles'])
     return {'status':r.status_code,'ok':r.status_code==200,'hasTitle': title in text or html.escape(title) in text, 'hasImages': (img_count == 0) or (text.count('<img')>=min(1,img_count) and ('mblogthumb-phinf.pstatic.net' in text or 'blogthumb.pstatic.net' in text)), 'containsPhrase':any(p and (p in text or html.escape(p) in text) for p in phrases)}
 
 
@@ -3331,6 +3656,24 @@ def is_non_food_diary(post):
     food_markers = ['맛집','식당','카페','떡볶이','버거','돈까스','돈가스','국수','김치','찌개','닭갈비','스시','피자','탕수육','파스타','스테이크','송어','횟집','냉면','오므라이스','샐러드','메뉴','가격','주문','먹','맛']
     has_food_signal = any(marker in text for marker in food_markers) or bool(re.search(r'\d[\d,]*\s*원', text))
     return any(marker in text for marker in diary_markers) and not post.get('places') and not has_food_signal
+
+
+def is_non_review_promo(post):
+    """Return True for event/referral posts that are not first-hand restaurant reviews.
+
+    Some posts in the Tasty Road category are brand/event announcements rather
+    than restaurant/cafe visits. Do not publish these as English restaurant
+    reviews when there is no place block, no ordered menu/price, and the text is
+    mainly an event/referral notice.
+    """
+    title = post.get('title', '')
+    body = '\n'.join(post.get('paras') or [])
+    text = title + '\n' + body
+    promo_markers = ['응모', '이벤트', '추천인', '당첨', '티켓', '회원가입', '어플', '앱']
+    review_markers = ['다녀왔', '방문', '주문', '먹었', '먹고', '가격', '메뉴', '맛집', '식당', '카페']
+    has_promo_signal = sum(1 for marker in promo_markers if marker in text) >= 2
+    has_review_signal = any(marker in text for marker in review_markers) or bool(re.search(r'\d[\d,]*\s*원', text)) or bool(post.get('places'))
+    return has_promo_signal and not has_review_signal
 
 
 def skip_post(state, post, reason):
@@ -3359,6 +3702,9 @@ def main():
         return main()
     if is_non_food_diary(post):
         skip_post(state, post, 'Skipped non-food Today Diary/category spillover entry: no restaurant, food, menu, location, price, or map block.')
+        return main()
+    if is_non_review_promo(post):
+        skip_post(state, post, 'Skipped promotional event/referral post in Tasty Road category: no first-hand restaurant/cafe visit, ordered menu, price, or place-map facts to migrate as an English restaurant review.')
         return main()
     store_ko, store_en=infer_store(post['title'],post['paras'])
     yymmdd=datetime.fromtimestamp((chosen.get('addDate') or 0)/1000, KST).strftime('%y%m%d') if chosen.get('addDate') else datetime.now(KST).strftime('%y%m%d')

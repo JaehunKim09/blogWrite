@@ -1495,6 +1495,259 @@ export async function getCurrentNaverControls() {
   return { ok: true, currentUrl: targetPage.url(), controls };
 }
 
+export async function addRepresentativeImageToExistingNaverPost({
+  blogId,
+  logNo,
+  imagePath,
+  categoryName,
+  visibility = "PUBLIC",
+}: {
+  blogId?: string;
+  logNo: string;
+  imagePath: string;
+  categoryName?: string;
+  visibility?: "PUBLIC" | "PRIVATE";
+}) {
+  const targetPage = await getPage();
+  const resolvedImagePath = path.resolve(imagePath);
+  if (!existsSync(resolvedImagePath)) {
+    return { ok: true, loggedIn: true, currentUrl: targetPage.url(), updated: false, published: false, reason: "image-not-found" };
+  }
+
+  await targetPage.goto(postUpdateUrl(blogId, logNo), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(3500);
+  await tryClosePopups(targetPage);
+
+  if (isLoginUrl(targetPage.url())) {
+    return { ok: true, loggedIn: false, currentUrl: targetPage.url(), updated: false, published: false };
+  }
+
+  const targetFileName = path.basename(resolvedImagePath);
+  const beforeResult = await targetPage.evaluate(({ targetFileName }) => {
+    const win = window as typeof window & { SmartEditor?: { getEditor?: (id: string) => unknown } };
+    const editor = win.SmartEditor?.getEditor?.("blogpc001") as
+      | { getDocumentData?: () => { document?: { components?: Array<Record<string, unknown>> } } } | undefined;
+    const components = editor?.getDocumentData?.().document?.components ?? [];
+    const imageComponents = components.filter((component) => component["@ctype"] === "image");
+    return {
+      ok: Boolean(editor),
+      imageCount: imageComponents.length,
+      fileNames: imageComponents.map((component) => String(component.fileName ?? "")),
+      targetAlreadyPresent: imageComponents.some((component) => String(component.fileName ?? "") === targetFileName),
+    };
+  }, { targetFileName }).catch((error) => ({ ok: false, reason: error instanceof Error ? error.message : String(error), imageCount: 0, fileNames: [] as string[], targetAlreadyPresent: false }));
+
+  const uploaded = beforeResult.targetAlreadyPresent ? true : await tryUploadImages(targetPage, [resolvedImagePath]).catch(() => false);
+  if (!uploaded) {
+    await saveNaverDebugSnapshot(targetPage, `representative-upload-failed-${logNo}`).catch(() => null);
+    return { ok: true, loggedIn: true, currentUrl: targetPage.url(), updated: false, published: false, beforeResult, uploaded };
+  }
+  if (!beforeResult.targetAlreadyPresent) {
+    await targetPage.waitForTimeout(2500);
+    await chooseNaverIndividualPhotoLayout(targetPage).catch(() => false);
+  }
+
+  const editResult = await targetPage.evaluate(({ beforeFileNames, targetFileName }) => {
+    const win = window as typeof window & { SmartEditor?: { getEditor?: (id: string) => unknown } };
+    const editor = win.SmartEditor?.getEditor?.("blogpc001") as
+      | {
+          getDocumentData?: () => { document?: { components?: Array<Record<string, unknown>> } };
+          setDocumentData?: (data: unknown) => void;
+        }
+      | undefined;
+    if (!editor?.getDocumentData || !editor.setDocumentData) return { ok: false, reason: "smart-editor-not-found" };
+    const documentData = editor.getDocumentData();
+    const components = documentData.document?.components ?? [];
+    const imageComponents = components.filter((component) => component["@ctype"] === "image");
+    if (!imageComponents.length) return { ok: false, reason: "no-image-components" };
+
+    const beforeSet = new Set(beforeFileNames);
+    const newImage = imageComponents.find((component) => String(component.fileName ?? "") === targetFileName)
+      ?? [...imageComponents].reverse().find((component) => !beforeSet.has(String(component.fileName ?? "")))
+      ?? imageComponents[imageComponents.length - 1];
+    for (const image of imageComponents) {
+      image.represent = image === newImage;
+    }
+
+    const currentIndex = components.indexOf(newImage);
+    if (currentIndex >= 0) components.splice(currentIndex, 1);
+    const insertAt = Math.min(1, components.length);
+    components.splice(insertAt, 0, newImage);
+
+    editor.setDocumentData(documentData);
+    const verifyComponents = editor.getDocumentData().document?.components ?? [];
+    const verifyImages = verifyComponents.filter((component) => component["@ctype"] === "image");
+    const represented = verifyImages.filter((component) => component.represent === true);
+    return {
+      ok: true,
+      imageCount: verifyImages.length,
+      representedCount: represented.length,
+      representedFileName: String(represented[0]?.fileName ?? ""),
+      order: verifyComponents.map((component) => String(component["@ctype"] ?? "unknown")),
+    };
+  }, { beforeFileNames: beforeResult.fileNames, targetFileName }).catch((error) => ({ ok: false, reason: error instanceof Error ? error.message : String(error) }));
+
+  if (!editResult.ok) return { ok: true, loggedIn: true, currentUrl: targetPage.url(), updated: false, published: false, beforeResult, uploaded, editResult };
+  await saveNaverDebugSnapshot(targetPage, `representative-before-publish-${logNo}`).catch(() => null);
+  const publishPanelOpened = await openNaverPublishPanel(targetPage).catch(() => false);
+  if (publishPanelOpened) {
+    await selectNaverCategoryInPublishPanel(targetPage, categoryName).catch(() => false);
+    await selectNaverVisibilityInPublishPanel(targetPage, visibility).catch(() => false);
+  }
+  const publishedUrl = publishPanelOpened ? await confirmNaverPublishPanel(targetPage).catch(() => false) : false;
+  return { ok: true, loggedIn: true, currentUrl: typeof publishedUrl === "string" ? publishedUrl : targetPage.url(), updated: true, uploaded, published: typeof publishedUrl === "string", beforeResult, editResult };
+}
+
+export async function seoUpdateExistingNaverRestaurantPost({
+  blogId,
+  logNo,
+  title,
+  categoryName,
+  visibility = "PUBLIC",
+}: {
+  blogId?: string;
+  logNo: string;
+  title: string;
+  categoryName?: string;
+  visibility?: "PUBLIC" | "PRIVATE";
+}) {
+  const targetPage = await getPage();
+  await targetPage.goto(postUpdateUrl(blogId, logNo), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(3500);
+  await tryClosePopups(targetPage);
+
+  if (isLoginUrl(targetPage.url())) {
+    return { ok: true, loggedIn: false, currentUrl: targetPage.url(), updated: false, published: false };
+  }
+
+  const editResult = await targetPage.evaluate(({ title }) => {
+    const win = window as typeof window & { SmartEditor?: { getEditor?: (id: string) => unknown } };
+    const editor = win.SmartEditor?.getEditor?.("blogpc001") as
+      | {
+          getDocumentData?: () => { document?: { components?: Array<Record<string, unknown>> } };
+          setDocumentData?: (data: unknown) => void;
+          getContentText?: () => string;
+        }
+      | undefined;
+    if (!editor?.getDocumentData || !editor.setDocumentData) return { ok: false, reason: "smart-editor-not-found" };
+
+    const documentData = editor.getDocumentData();
+    const components = documentData.document?.components ?? [];
+    const newId = () => `SE-${crypto.randomUUID()}`;
+    const makeParagraph = (value: string) => ({
+      id: newId(),
+      nodes: [{ id: newId(), value, "@ctype": "textNode" }],
+      "@ctype": "paragraph",
+    });
+    const setTextComponent = (component: Record<string, unknown>, lines: string[]) => {
+      component.value = lines.map((line) => makeParagraph(line));
+      component["@ctype"] = "text";
+    };
+    const textOf = (component: Record<string, unknown>) => JSON.stringify(component);
+    const textComponents = components.filter((component) => component["@ctype"] === "text");
+    const titleComponent = components.find((component) => component["@ctype"] === "documentTitle") as Record<string, unknown> | undefined;
+
+    if (titleComponent && Array.isArray(titleComponent.title) && titleComponent.title[0]) {
+      const firstTitleParagraph = titleComponent.title[0] as Record<string, unknown>;
+      firstTitleParagraph.nodes = [{ id: newId(), value: title, "@ctype": "textNode" }];
+    }
+
+    const introComponent = textComponents[0] as Record<string, unknown> | undefined;
+    if (introComponent) {
+      setTextComponent(introComponent, [
+        "잠실 롯데백화점 11층 식당가에 있는 을밀대 롯데백화점잠실점에 다녀왔습니다.",
+        "",
+        "이날 주문한 메뉴는 평양냉면 16,000원, 평양만두 9,000원이었고, 잠실에서 점심 먹기 좋은 평양냉면 맛집을 찾는 분들께 참고가 될 만한 후기입니다.",
+        "",
+        "평양냉면 특유의 슴슴함은 있지만 육수 맛이 생각보다 진해서, 평냉 입문자도 부담 없이 먹기 좋은 스타일이었어요.",
+      ]);
+    }
+
+    const infoComponent = textComponents.find((component) => textOf(component).includes("주문 메뉴") || textOf(component).includes("한 줄 후기")) as Record<string, unknown> | undefined;
+    if (infoComponent) {
+      setTextComponent(infoComponent, [
+        "📍 위치: 서울 송파구 올림픽로 240 롯데백화점 잠실점 11층 식당가",
+        "",
+        "🍜 주문 메뉴",
+        "- 평양냉면 16,000원",
+        "- 평양만두 9,000원",
+        "",
+        "⭐ 한 줄 후기",
+        "잠실 롯데백화점에서 점심 먹기 좋은 평양냉면 맛집.",
+        "육수 맛이 비교적 진해서 평냉 입문자도 먹기 괜찮았어요.",
+      ]);
+    }
+
+    const hashTags = [
+      "#잠실맛집", "#잠실역맛집", "#잠실롯데백화점맛집", "#롯데백화점잠실점맛집",
+      "#잠실점심맛집", "#잠실평양냉면", "#잠실냉면맛집", "#을밀대",
+      "#을밀대잠실점", "#을밀대롯데백화점잠실점", "#평양냉면맛집", "#평양만두",
+    ].join(" ");
+    const hashtagComponent = [...textComponents].reverse().find((component) => textOf(component).includes("#")) as Record<string, unknown> | undefined;
+    if (hashtagComponent && Array.isArray(hashtagComponent.value)) {
+      const paragraphs = hashtagComponent.value as Array<Record<string, unknown>>;
+      const hashIndex = paragraphs.findIndex((paragraph) => JSON.stringify(paragraph).includes("#"));
+      if (hashIndex >= 0) {
+        paragraphs.splice(hashIndex, paragraphs.length - hashIndex, makeParagraph(""), makeParagraph(hashTags));
+      } else {
+        paragraphs.push(makeParagraph(""), makeParagraph(hashTags));
+      }
+    } else if (textComponents[textComponents.length - 1]) {
+      const lastText = textComponents[textComponents.length - 1] as Record<string, unknown>;
+      if (Array.isArray(lastText.value)) (lastText.value as Array<Record<string, unknown>>).push(makeParagraph(""), makeParagraph(hashTags));
+    }
+
+    const coupangIndexes = components
+      .map((component, index) => ({ component, index, json: JSON.stringify(component) }))
+      .filter((item) => item.json.includes("link.coupang.com") || item.json.includes("쿠팡 파트너스"))
+      .map((item) => item.index);
+    const moving = [] as Array<Record<string, unknown>>;
+    for (const index of [...coupangIndexes].sort((a, b) => b - a)) {
+      moving.unshift(components.splice(index, 1)[0]);
+    }
+    if (moving.length) {
+      const prefaceTemplate = textComponents[0] as Record<string, unknown> | undefined;
+      const preface = {
+        ...(prefaceTemplate ? JSON.parse(JSON.stringify(prefaceTemplate)) : { layout: "default", "@ctype": "text" }),
+        id: newId(),
+        value: [
+          makeParagraph(""),
+          makeParagraph("## 집에서도 평양냉면을 먹고 싶다면"),
+          makeParagraph(""),
+          makeParagraph("을밀대에서 먹은 평양냉면이 생각보다 괜찮아서, 집에서 간단히 평양냉면을 먹고 싶을 때 참고할 만한 제품도 함께 남겨둡니다."),
+          makeParagraph(""),
+        ],
+        "@ctype": "text",
+      };
+      const insertAt = Math.max(components.length - 1, 1);
+      components.splice(insertAt, 0, preface, ...moving);
+    }
+
+    editor.setDocumentData(documentData);
+    const verifyComponents = editor.getDocumentData().document?.components ?? [];
+    const verifyText = editor.getContentText?.() ?? "";
+    return {
+      ok: true,
+      componentCount: verifyComponents.length,
+      titleSet: JSON.stringify(verifyComponents[0] ?? {}).includes(title),
+      hasNewIntro: verifyText.includes("잠실 롯데백화점 11층 식당가"),
+      hasNewHashtag: verifyText.includes("#잠실점심맛집") && verifyText.includes("#을밀대롯데백화점잠실점"),
+      coupangMoved: JSON.stringify(verifyComponents.slice(-6)).includes("link.coupang.com"),
+    };
+  }, { title }).catch((error) => ({ ok: false, reason: error instanceof Error ? error.message : String(error) }));
+
+  if (!editResult.ok) return { ok: true, loggedIn: true, currentUrl: targetPage.url(), updated: false, published: false, editResult };
+  const publishPanelOpened = await openNaverPublishPanel(targetPage).catch(() => false);
+  if (publishPanelOpened) {
+    await selectNaverCategoryInPublishPanel(targetPage, categoryName).catch(() => false);
+    await selectNaverVisibilityInPublishPanel(targetPage, visibility).catch(() => false);
+  }
+  const publishedUrl = publishPanelOpened ? await confirmNaverPublishPanel(targetPage).catch(() => false) : false;
+  return { ok: true, loggedIn: true, currentUrl: typeof publishedUrl === "string" ? publishedUrl : targetPage.url(), updated: true, published: typeof publishedUrl === "string", editResult };
+}
+
 export async function confirmCurrentNaverPostUpdate({
   categoryName,
   visibility = "PUBLIC",
@@ -1858,6 +2111,118 @@ export async function insertTextIntoExistingNaverPost({ blogId, logNo, insertTex
   await saveNaverDebugSnapshot(targetPage, `insert-text-before-publish-${logNo}`).catch(() => null);
   const publishPanelOpened = await openNaverPublishPanel(targetPage).catch(async () => {
     await saveNaverDebugSnapshot(targetPage, `insert-text-publish-panel-open-error-${logNo}`).catch(() => null);
+    return false;
+  });
+  const publishedUrl = publishPanelOpened ? await confirmNaverPublishPanel(targetPage).catch(() => false) : false;
+
+  return {
+    ok: true,
+    loggedIn: true,
+    currentUrl: typeof publishedUrl === "string" ? publishedUrl : targetPage.url(),
+    updated: true,
+    published: typeof publishedUrl === "string",
+    editResult,
+  };
+}
+
+export async function addOpeningQuoteToCoupangDisclosureInExistingPost({ blogId, logNo }: { blogId?: string; logNo: string }) {
+  const targetPage = await getPage();
+  await targetPage.goto(postUpdateUrl(blogId, logNo), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(3500);
+  await tryClosePopups(targetPage);
+
+  if (isLoginUrl(targetPage.url())) {
+    return { ok: true, loggedIn: false, currentUrl: targetPage.url(), updated: false, published: false };
+  }
+
+  const editResult = await targetPage.evaluate(() => {
+    const win = window as typeof window & { SmartEditor?: { getEditor?: (id: string) => unknown } };
+    const editor = win.SmartEditor?.getEditor?.("blogpc001") as
+      | {
+          getDocumentData?: () => { document?: { components?: Array<Record<string, unknown>> } };
+          setDocumentData?: (data: unknown) => void;
+          getContentText?: () => string;
+        }
+      | undefined;
+
+    if (!editor?.getDocumentData || !editor.setDocumentData) {
+      return { ok: false, reason: "smart-editor-not-found" };
+    }
+
+    const documentData = editor.getDocumentData();
+    const components = documentData.document?.components ?? [];
+    const beforeJson = JSON.stringify(components);
+    const beforeMapCount = (beforeJson.match(/map|place|location|지도|장소/gi) ?? []).length;
+    const beforeCoupangCount = (beforeJson.match(/coupang|쿠팡|파트너스/gi) ?? []).length;
+    const disclosure = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+    const quotedDisclosure = `"${disclosure}`;
+    let replacements = 0;
+
+    const visit = (value: unknown): void => {
+      if (replacements > 0) return;
+      if (Array.isArray(value)) {
+        for (const item of value) visit(item);
+        return;
+      }
+      if (value && typeof value === "object") {
+        const record = value as Record<string, unknown>;
+        for (const key of Object.keys(record)) {
+          const item = record[key];
+          if (typeof item === "string") {
+            if (item.includes(quotedDisclosure)) {
+              replacements += 0;
+              return;
+            }
+            if (item.includes(disclosure)) {
+              record[key] = item.replace(disclosure, quotedDisclosure);
+              replacements += 1;
+              return;
+            }
+          } else {
+            visit(item);
+            if (replacements > 0) return;
+          }
+        }
+      }
+    };
+
+    visit(components);
+
+    if (replacements === 0) {
+      const existingText = editor.getContentText?.() ?? "";
+      return {
+        ok: true,
+        skipped: true,
+        reason: existingText.includes(quotedDisclosure) ? "already-quoted" : "disclosure-not-found",
+        beforeMapCount,
+        beforeCoupangCount,
+      };
+    }
+
+    editor.setDocumentData(documentData);
+    const verifyComponents = editor.getDocumentData().document?.components ?? [];
+    const afterJson = JSON.stringify(verifyComponents);
+    return {
+      ok: true,
+      skipped: false,
+      replacements,
+      hasQuotedDisclosure: afterJson.includes(quotedDisclosure),
+      beforeMapCount,
+      afterMapCount: (afterJson.match(/map|place|location|지도|장소/gi) ?? []).length,
+      beforeCoupangCount,
+      afterCoupangCount: (afterJson.match(/coupang|쿠팡|파트너스/gi) ?? []).length,
+      componentCount: verifyComponents.length,
+    };
+  }).catch((error) => ({ ok: false, reason: error instanceof Error ? error.message : String(error) }));
+
+  if (!editResult.ok || ("skipped" in editResult && editResult.skipped)) {
+    return { ok: true, loggedIn: true, currentUrl: targetPage.url(), updated: false, published: false, editResult };
+  }
+
+  await saveNaverDebugSnapshot(targetPage, `coupang-disclosure-quote-before-publish-${logNo}`).catch(() => null);
+  const publishPanelOpened = await openNaverPublishPanel(targetPage).catch(async () => {
+    await saveNaverDebugSnapshot(targetPage, `coupang-disclosure-quote-panel-error-${logNo}`).catch(() => null);
     return false;
   });
   const publishedUrl = publishPanelOpened ? await confirmNaverPublishPanel(targetPage).catch(() => false) : false;
@@ -2599,6 +2964,170 @@ export async function replaceExistingNaverPostContentWithImages({
     published: typeof publishedUrl === "string",
     resetResult,
   };
+}
+
+export async function moveExistingNaverImageAfterHeading({
+  blogId,
+  logNo,
+  imageFileName,
+  headingText,
+  categoryName,
+  visibility = "PUBLIC",
+}: {
+  blogId?: string;
+  logNo: string;
+  imageFileName: string;
+  headingText: string;
+  categoryName?: string;
+  visibility?: "PUBLIC" | "PRIVATE";
+}) {
+  const targetPage = await getPage();
+  await targetPage.goto(postUpdateUrl(blogId, logNo), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(3500);
+  await tryClosePopups(targetPage);
+
+  if (isLoginUrl(targetPage.url())) {
+    return { ok: true, loggedIn: false, currentUrl: targetPage.url(), updated: false, published: false };
+  }
+
+  const editResult = await targetPage.evaluate(({ imageFileName, headingText }) => {
+    const win = window as typeof window & { SmartEditor?: { getEditor?: (id: string) => unknown } };
+    const editor = win.SmartEditor?.getEditor?.("blogpc001") as
+      | {
+          getDocumentData?: () => { document?: { components?: Array<Record<string, unknown>> } };
+          setDocumentData?: (data: unknown) => void;
+        }
+      | undefined;
+    if (!editor?.getDocumentData || !editor.setDocumentData) return { ok: false, reason: "smart-editor-not-found" };
+
+    const documentData = editor.getDocumentData();
+    const components = documentData.document?.components ?? [];
+    const readText = (value: unknown): string => {
+      if (typeof value === "string") return value;
+      if (Array.isArray(value)) return value.map(readText).join(" ");
+      if (value && typeof value === "object") return Object.values(value as Record<string, unknown>).map(readText).join(" ");
+      return "";
+    };
+
+    const imageIndexes = components
+      .map((component, index) => ({ component, index }))
+      .filter(({ component }) => component["@ctype"] === "image");
+    const imageMatch = imageIndexes.find(({ component }) => String(component.fileName ?? "").includes(imageFileName)) ?? imageIndexes[1];
+    if (!imageMatch) return { ok: false, reason: "image-not-found", imageCount: imageIndexes.length };
+
+    const headingIndex = components.findIndex((component) => component["@ctype"] === "text" && readText(component).includes(headingText));
+    if (headingIndex < 0) return { ok: false, reason: "heading-not-found", imageCount: imageIndexes.length };
+
+    const [imageComponent] = components.splice(imageMatch.index, 1);
+    const adjustedHeadingIndex = imageMatch.index < headingIndex ? headingIndex - 1 : headingIndex;
+    const headingComponent = components[adjustedHeadingIndex];
+    const paragraphs = Array.isArray(headingComponent.value) ? headingComponent.value as Array<Record<string, unknown>> : [];
+    const headingParagraphIndex = paragraphs.findIndex((paragraph) => readText(paragraph).includes(headingText));
+
+    if (headingParagraphIndex >= 0 && paragraphs.length > headingParagraphIndex + 1) {
+      const nextSectionIndex = paragraphs.findIndex((paragraph, index) => index > headingParagraphIndex && /^\s*##/.test(readText(paragraph).trim()));
+      const splitIndex = nextSectionIndex > headingParagraphIndex ? nextSectionIndex : headingParagraphIndex + 1;
+      const beforeParagraphs = paragraphs.slice(0, splitIndex);
+      const afterParagraphs = paragraphs.slice(splitIndex);
+      const afterComponent = JSON.parse(JSON.stringify(headingComponent));
+      afterComponent.id = `SE-${crypto.randomUUID()}`;
+      afterComponent.value = afterParagraphs;
+      headingComponent.value = beforeParagraphs;
+      components.splice(adjustedHeadingIndex + 1, 0, imageComponent, afterComponent);
+    } else {
+      components.splice(adjustedHeadingIndex + 1, 0, imageComponent);
+    }
+
+    const images = components.filter((component) => component["@ctype"] === "image");
+    if (images[0]) {
+      for (const image of images) image.represent = false;
+      images[0].represent = true;
+    }
+
+    documentData.document!.components = components;
+    editor.setDocumentData(documentData);
+    const verifyComponents = editor.getDocumentData().document?.components ?? [];
+    return {
+      ok: true,
+      imageCount: verifyComponents.filter((component) => component["@ctype"] === "image").length,
+      order: verifyComponents.map((component) => String(component["@ctype"] ?? "unknown")),
+    };
+  }, { imageFileName, headingText }).catch((error) => ({ ok: false, reason: error instanceof Error ? error.message : String(error) }));
+
+  if (!editResult.ok) return { ok: true, loggedIn: true, currentUrl: targetPage.url(), updated: false, published: false, editResult };
+  await saveNaverDebugSnapshot(targetPage, `move-image-after-heading-before-publish-${logNo}`).catch(() => null);
+  const publishPanelOpened = await openNaverPublishPanel(targetPage).catch(() => false);
+  if (publishPanelOpened) {
+    await selectNaverCategoryInPublishPanel(targetPage, categoryName).catch(() => false);
+    await selectNaverVisibilityInPublishPanel(targetPage, visibility).catch(() => false);
+  }
+  const publishedUrl = publishPanelOpened ? await confirmNaverPublishPanel(targetPage).catch(() => false) : false;
+  return { ok: true, loggedIn: true, currentUrl: typeof publishedUrl === "string" ? publishedUrl : targetPage.url(), updated: true, published: typeof publishedUrl === "string", editResult };
+}
+
+export async function removeExistingNaverImageByFileName({
+  blogId,
+  logNo,
+  imageFileName,
+  categoryName,
+  visibility = "PUBLIC",
+}: {
+  blogId?: string;
+  logNo: string;
+  imageFileName: string;
+  categoryName?: string;
+  visibility?: "PUBLIC" | "PRIVATE";
+}) {
+  const targetPage = await getPage();
+  await targetPage.goto(postUpdateUrl(blogId, logNo), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(3500);
+  await tryClosePopups(targetPage);
+
+  if (isLoginUrl(targetPage.url())) {
+    return { ok: true, loggedIn: false, currentUrl: targetPage.url(), updated: false, published: false };
+  }
+
+  const editResult = await targetPage.evaluate(({ imageFileName }) => {
+    const win = window as typeof window & { SmartEditor?: { getEditor?: (id: string) => unknown } };
+    const editor = win.SmartEditor?.getEditor?.("blogpc001") as
+      | {
+          getDocumentData?: () => { document?: { components?: Array<Record<string, unknown>> } };
+          setDocumentData?: (data: unknown) => void;
+        }
+      | undefined;
+    if (!editor?.getDocumentData || !editor.setDocumentData) return { ok: false, reason: "smart-editor-not-found" };
+    const documentData = editor.getDocumentData();
+    const components = documentData.document?.components ?? [];
+    const beforeImageCount = components.filter((component) => component["@ctype"] === "image").length;
+    const keep = components.filter((component) => !(component["@ctype"] === "image" && String(component.fileName ?? "").includes(imageFileName)));
+    const removed = components.length - keep.length;
+    if (!removed) return { ok: false, reason: "image-not-found", beforeImageCount };
+    const images = keep.filter((component) => component["@ctype"] === "image");
+    if (images[0] && !images.some((image) => image.represent === true)) {
+      images[0].represent = true;
+    }
+    documentData.document!.components = keep;
+    editor.setDocumentData(documentData);
+    const verifyComponents = editor.getDocumentData().document?.components ?? [];
+    return {
+      ok: true,
+      removed,
+      beforeImageCount,
+      afterImageCount: verifyComponents.filter((component) => component["@ctype"] === "image").length,
+    };
+  }, { imageFileName }).catch((error) => ({ ok: false, reason: error instanceof Error ? error.message : String(error) }));
+
+  if (!editResult.ok) return { ok: true, loggedIn: true, currentUrl: targetPage.url(), updated: false, published: false, editResult };
+  await saveNaverDebugSnapshot(targetPage, `remove-image-by-filename-before-publish-${logNo}`).catch(() => null);
+  const publishPanelOpened = await openNaverPublishPanel(targetPage).catch(() => false);
+  if (publishPanelOpened) {
+    await selectNaverCategoryInPublishPanel(targetPage, categoryName).catch(() => false);
+    await selectNaverVisibilityInPublishPanel(targetPage, visibility).catch(() => false);
+  }
+  const publishedUrl = publishPanelOpened ? await confirmNaverPublishPanel(targetPage).catch(() => false) : false;
+  return { ok: true, loggedIn: true, currentUrl: typeof publishedUrl === "string" ? publishedUrl : targetPage.url(), updated: true, published: typeof publishedUrl === "string", editResult };
 }
 
 export async function inspectCurrentNaverWriter() {

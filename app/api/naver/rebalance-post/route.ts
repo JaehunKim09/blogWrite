@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import {
+  addOpeningQuoteToCoupangDisclosureInExistingPost,
+  addRepresentativeImageToExistingNaverPost,
   clickCurrentNaverPage,
   confirmCurrentNaverPostUpdate,
   getCurrentNaverControls,
@@ -8,9 +10,12 @@ import {
   insertTextIntoExistingNaverPost,
   makeExistingNaverPostMoreReadable,
   makeExistingNaverPostReadableAndInterleaved,
+  moveExistingNaverImageAfterHeading,
   rebalanceNaverPost,
+  removeExistingNaverImageByFileName,
   removeCoupangLinkFromExistingPost,
   replaceExistingNaverPostContentWithImages,
+  seoUpdateExistingNaverRestaurantPost,
   setExistingNaverPostCategory,
 } from "../../../../lib/naver-browser";
 
@@ -24,11 +29,16 @@ type MaintenanceMode =
   | "insertText"
   | "category"
   | "inspect"
+  | "moveImageAfterHeading"
+  | "removeImageByFileName"
   | "coupangCard"
   | "publishCurrent"
   | "controls"
   | "click"
-  | "removeCoupang";
+  | "representativeImage"
+  | "seoUpdate"
+  | "removeCoupang"
+  | "fixCoupangDisclosureQuote";
 
 type MaintenanceRequest = {
   blogId?: string;
@@ -40,6 +50,9 @@ type MaintenanceRequest = {
   postBody?: string;
   insertText?: string;
   imagePaths?: string[];
+  imagePath?: string;
+  imageFileName?: string;
+  headingText?: string;
   categoryName?: string;
   visibility?: "PUBLIC" | "PRIVATE";
 };
@@ -52,11 +65,16 @@ const maintenanceModes = new Set<MaintenanceMode>([
   "insertText",
   "category",
   "inspect",
+  "moveImageAfterHeading",
+  "removeImageByFileName",
   "coupangCard",
   "publishCurrent",
   "controls",
   "click",
+  "representativeImage",
+  "seoUpdate",
   "removeCoupang",
+  "fixCoupangDisclosureQuote",
 ]);
 
 function isMaintenanceMode(value: unknown): value is MaintenanceMode {
@@ -135,8 +153,45 @@ export async function POST(request: Request) {
         categoryName: body.categoryName ?? "AI뉴스로드",
       });
       break;
+    case "seoUpdate":
+      result = await seoUpdateExistingNaverRestaurantPost({
+        blogId: body.blogId,
+        logNo,
+        title: body.title ?? "",
+        categoryName: body.categoryName,
+        visibility: body.visibility,
+      });
+      break;
+    case "representativeImage":
+      result = await addRepresentativeImageToExistingNaverPost({
+        blogId: body.blogId,
+        logNo,
+        imagePath: body.imagePath ?? "",
+        categoryName: body.categoryName,
+        visibility: body.visibility,
+      });
+      break;
     case "inspect":
       result = await inspectNaverPostForRebalance({ blogId: body.blogId, logNo });
+      break;
+    case "moveImageAfterHeading":
+      result = await moveExistingNaverImageAfterHeading({
+        blogId: body.blogId,
+        logNo,
+        imageFileName: body.imageFileName ?? "",
+        headingText: body.headingText ?? "",
+        categoryName: body.categoryName,
+        visibility: body.visibility,
+      });
+      break;
+    case "removeImageByFileName":
+      result = await removeExistingNaverImageByFileName({
+        blogId: body.blogId,
+        logNo,
+        imageFileName: body.imageFileName ?? "",
+        categoryName: body.categoryName,
+        visibility: body.visibility,
+      });
       break;
     case "coupangCard":
       result = await insertCoupangOglinkIntoExistingPost({
@@ -155,6 +210,9 @@ export async function POST(request: Request) {
         categoryName: body.categoryName,
         visibility: body.visibility,
       });
+      break;
+    case "fixCoupangDisclosureQuote":
+      result = await addOpeningQuoteToCoupangDisclosureInExistingPost({ blogId: body.blogId, logNo });
       break;
     case "readability":
       result = await makeExistingNaverPostMoreReadable({ blogId: body.blogId, logNo });
