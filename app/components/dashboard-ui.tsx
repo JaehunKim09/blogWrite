@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-type NavKey = "home" | "restaurant" | "issues";
+type NavKey = "home" | "restaurant" | "issues" | "neighbors" | "chatbot";
 
 type Usage = {
   input_tokens?: number;
@@ -12,7 +12,9 @@ type Usage = {
 const navItems: Array<{ key: NavKey; href: string; label: string; marker: string }> = [
   { key: "home", href: "/", label: "홈", marker: "H" },
   { key: "restaurant", href: "/restaurant", label: "맛집 글쓰기", marker: "R" },
-  { key: "issues", href: "/issues", label: "이슈 글쓰기", marker: "I" }
+  { key: "issues", href: "/issues", label: "이슈 글쓰기", marker: "I" },
+  { key: "neighbors", href: "/neighbors", label: "서로이웃", marker: "N" },
+  { key: "chatbot", href: "/chatbot", label: "블로그 챗봇", marker: "C" }
 ];
 
 export function DashboardShell({

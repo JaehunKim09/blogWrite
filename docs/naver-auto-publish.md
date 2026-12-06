@@ -41,7 +41,7 @@
   "blogId": "kknuhet",
   "title": "네이버 글 제목",
   "body": "네이버 본문",
-  "imagePaths": ["C:/workspace/generated-posts/example.png"],
+  "imagePaths": ["D:/workspace/generated-posts/example.png"],
   "categoryName": "AI뉴스로드",
   "visibility": "PUBLIC",
   "publish": true
@@ -117,7 +117,7 @@ type NaverWriteResult = {
 기본 프로필 폴더:
 
 ```text
-C:\workspace\.naver-browser
+D:\workspace\.naver-browser
 ```
 
 관련 환경변수:
@@ -132,12 +132,12 @@ C:\workspace\.naver-browser
 
 ### Windows Node 실행 권장
 
-네이버 자동화는 Windows Chrome/Edge와 `C:\workspace\.naver-browser` 프로필을 사용한다. 따라서 서버는 가능하면 WSL Node가 아니라 **Windows Node/PowerShell**에서 실행한다.
+네이버 자동화는 Windows Chrome/Edge와 `D:\workspace\.naver-browser` 프로필을 사용한다. 따라서 서버는 가능하면 WSL Node가 아니라 **Windows Node/PowerShell**에서 실행한다.
 
 권장 실행 방식:
 
 ```powershell
-C:\workspace\scripts\run-auto-blog-server.ps1
+D:\workspace\scripts\run-auto-blog-server.ps1
 ```
 
 또는 Hermes/WSL에서 실행할 때도 Windows Node를 명시적으로 사용한다.

@@ -2,13 +2,13 @@
 import json, html, pathlib, requests, importlib.util
 from datetime import datetime
 
-SCRIPT=pathlib.Path('/mnt/c/workspace/blogger-migration/migrate_one.py')
+SCRIPT=pathlib.Path('/mnt/d/workspace/blogger-migration/migrate_one.py')
 spec=importlib.util.spec_from_file_location('migrate_one', SCRIPT)
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 LOG='224165905083'
 POST_ID='7725520974842845'
-STATE=pathlib.Path('/mnt/c/workspace/blogger-migration-state.json')
-PHOTO=pathlib.Path('/mnt/c/Users/kknuh/OneDrive/Desktop/블로그사진/260130빕스')
+STATE=pathlib.Path('/mnt/d/workspace/blogger-migration-state.json')
+PHOTO=pathlib.Path('/mnt/d/BlogMedia/260130빕스')
 
 post=m.parse_post(LOG)
 saved=m.download_images(post['images'], PHOTO)

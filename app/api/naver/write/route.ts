@@ -6,6 +6,7 @@ import {
 } from "../../../../lib/blog-post-record";
 import { notifyHermesBlogPublished } from "../../../../lib/hermes-discord-notification";
 import { openNaverWriter } from "../../../../lib/naver-browser";
+import { createNaverRepresentativeThumbnail } from "../../../../lib/naver-thumbnail";
 
 export const runtime = "nodejs";
 
@@ -15,9 +16,14 @@ type WriteRequest = {
   title?: string;
   body?: string;
   imagePaths?: string[];
+  videoPath?: string;
   categoryName?: string;
   visibility?: "PUBLIC" | "PRIVATE";
   publish?: boolean;
+  representative?: {
+    title: string;
+    subtitle?: string;
+  };
 };
 
 export async function POST(request: Request) {
@@ -37,7 +43,38 @@ export async function POST(request: Request) {
 
   const title = body.title?.trim() || "제목 없음";
   const content = body.body.trim();
-  const imagePaths = body.imagePaths ?? [];
+  let imagePaths = body.imagePaths ?? [];
+  let representativeImage: { sourcePath: string; outputPath: string; fileName: string } | undefined;
+  const shouldAutoCreateRestaurantThumbnail = body.contentType === "RESTAURANT" && imagePaths.length > 0;
+  const representativeRequest = body.representative ?? (shouldAutoCreateRestaurantThumbnail
+    ? {
+        title: title.replace(/^\[[^\]]+\]\s*/, "").replace(/\s*(후기|리뷰)\s*$/i, "").trim().split(/\s+/).slice(0, 2).join(" "),
+        subtitle: "맛집 후기",
+      }
+    : undefined);
+
+  if (representativeRequest) {
+    if (!representativeRequest.title?.trim()) {
+      return NextResponse.json({ error: "대표사진 문구가 필요합니다." }, { status: 400 });
+    }
+    if (!imagePaths[0]) {
+      return NextResponse.json({ error: "대표사진을 만들 원본 이미지가 필요합니다." }, { status: 400 });
+    }
+    try {
+      representativeImage = await createNaverRepresentativeThumbnail({
+        sourcePath: imagePaths[0],
+        title: representativeRequest.title,
+        subtitle: representativeRequest.subtitle,
+      });
+      imagePaths = [representativeImage.outputPath, ...imagePaths];
+    } catch (error) {
+      return NextResponse.json(
+        { error: "대표사진을 생성하지 못했습니다.", detail: error instanceof Error ? error.message : String(error) },
+        { status: 400 },
+      );
+    }
+  }
+
   const publishRequested = body.publish === true;
   const record = await createBlogPostRecord({
     contentType: body.contentType,
@@ -55,6 +92,7 @@ export async function POST(request: Request) {
       title,
       body: content,
       imagePaths,
+      videoPath: body.videoPath,
       categoryName: body.categoryName?.trim(),
       visibility: body.visibility,
       publish: publishRequested,
@@ -76,6 +114,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ...result,
+      representativeImage: representativeImage
+        ? { fileName: representativeImage.fileName, outputPath: representativeImage.outputPath }
+        : null,
       databaseId: savedRecord.id,
       writtenAt: savedRecord.writtenAt,
       notification,

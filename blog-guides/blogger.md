@@ -12,9 +12,9 @@
 ## 이미지 이전 규칙
 
 - 네이버 블로그 글을 Blogger로 이전할 때는 원문 사진을 먼저 로컬에 저장한다.
-- 저장 위치는 Windows 기준 `C:\Users\kknuh\OneDrive\Desktop\블로그사진\YYMMDD상호명`이다.
-- WSL에서는 `/mnt/c/Users/kknuh/OneDrive/Desktop/블로그사진/YYMMDD상호명` 경로를 사용한다.
-- 예: `C:\Users\kknuh\OneDrive\Desktop\블로그사진\260622함지가든`.
+- 저장 위치는 Windows 기준 `D:\BlogMedia\YYMMDD상호명`이다.
+- WSL에서는 `/mnt/d/BlogMedia/YYMMDD상호명` 경로를 사용한다.
+- 예: `D:\BlogMedia\260622함지가든`.
 - 사진 파일명은 원문 순서가 유지되도록 `01_원본파일명`, `02_원본파일명`처럼 저장한다.
 - Blogger 본문에서도 원문 사진 순서를 유지하고, 이미지 대체 텍스트는 영어로 작성한다.
 

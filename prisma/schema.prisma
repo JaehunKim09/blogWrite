@@ -23,6 +23,7 @@ model Post {
 
   revisions     PostRevision[]
   schedulerRuns SchedulerRun[]
+  chatSessions  ChatSession[]
 
   @@index([type, createdAt])
   @@index([status])
@@ -73,8 +74,37 @@ model BlogPost {
   errorMessage     String?
   writtenAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  chatSessions     ChatSession[]
 
   @@index([platform, writtenAt])
   @@index([contentType, writtenAt])
   @@index([status])
+}
+
+model ChatSession {
+  id         String        @id @default(cuid())
+  title      String?
+  postId     String?
+  blogPostId String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  post       Post?         @relation(fields: [postId], references: [id], onDelete: SetNull)
+  blogPost   BlogPost?     @relation(fields: [blogPostId], references: [id], onDelete: SetNull)
+  messages   ChatMessage[]
+
+  @@index([updatedAt])
+  @@index([postId])
+  @@index([blogPostId])
+}
+
+model ChatMessage {
+  id        String      @id @default(cuid())
+  sessionId String
+  role      String
+  content   String
+  model     String?
+  createdAt DateTime    @default(now())
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
 }

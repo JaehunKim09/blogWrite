@@ -2,8 +2,8 @@
 import importlib.util, json, pathlib, requests, html
 from datetime import datetime, timezone, timedelta
 
-MIGRATE='/mnt/c/workspace/blogger-migration/migrate_one.py'
-STATE=pathlib.Path('/mnt/c/workspace/blogger-migration-state.json')
+MIGRATE='/mnt/d/workspace/blogger-migration/migrate_one.py'
+STATE=pathlib.Path('/mnt/d/workspace/blogger-migration-state.json')
 LOGNO='222405615820'
 POST_ID='1637992108050474300'
 BLOG_ID='1998720908140516209'

@@ -35,7 +35,7 @@ type NaverPublishInput = {
   "blogId": "kknuhet",
   "title": "네이버 글 제목",
   "body": "네이버 본문",
-  "imagePaths": ["C:/workspace/generated-posts/example.png"],
+  "imagePaths": ["D:/workspace/generated-posts/example.png"],
   "categoryName": "AI뉴스로드",
   "visibility": "PUBLIC",
   "publish": false

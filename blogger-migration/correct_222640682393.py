@@ -2,11 +2,11 @@
 import importlib.util, json, pathlib, requests, html
 from datetime import datetime, timezone, timedelta
 
-SCRIPT='/mnt/c/workspace/blogger-migration/migrate_one.py'
+SCRIPT='/mnt/d/workspace/blogger-migration/migrate_one.py'
 spec=importlib.util.spec_from_file_location('mig', SCRIPT)
 mig=importlib.util.module_from_spec(spec); spec.loader.exec_module(mig)
 KST=timezone(timedelta(hours=9))
-STATE=pathlib.Path('/mnt/c/workspace/blogger-migration-state.json')
+STATE=pathlib.Path('/mnt/d/workspace/blogger-migration-state.json')
 logno='222640682393'
 post_id='5697098026695477341'
 post=mig.parse_post(logno)

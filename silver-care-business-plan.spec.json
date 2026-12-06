@@ -1,0 +1,1166 @@
+{
+  "page": {
+    "size": "A4",
+    "margins_mm": {
+      "top": 20,
+      "bottom": 20,
+      "left": 20,
+      "right": 20
+    }
+  },
+  "header": "시니어 안심동행 서비스 사업계획서 초안",
+  "footer_page_numbers": true,
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "시니어 안심동행 서비스 사업계획서 초안"
+    },
+    {
+      "type": "paragraph",
+      "text": "작성일: 2026년 8월 24일"
+    },
+    {
+      "type": "paragraph",
+      "text": "사업명(가칭): 우리동네 부모님 안심방문"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1. 사업 개요"
+    },
+    {
+      "type": "paragraph",
+      "text": "본 사업은 건강한 65세 이상 시니어를 생활동행 파트너로 선발·교육하여, 80세 이상 고령자 또는 독거·노부부 가구에 정기적인 안부확인, 말벗, 산책동행, 약 복용 확인, 병원·약국·장보기 동행 등을 제공하는 지역 기반 생활지원 서비스다."
+    },
+    {
+      "type": "paragraph",
+      "text": "핵심 고객은 돌봄이 필요한 고령자 본인보다, 부모님과 떨어져 살거나 맞벌이·직장생활로 직접 방문이 어려운 40~60대 자녀 세대다. 서비스의 본질은 “간병”이 아니라 “가족 안심 리포트가 포함된 생활동행”이다."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "2. 문제 인식"
+    },
+    {
+      "type": "paragraph",
+      "text": "한국은 고령화가 빠르게 진행되고 있으며, 80세 이상 초고령층의 일상 고립, 병원 이동, 약 복용 관리, 식사·생활 상태 확인 수요가 커지고 있다. 반면 자녀 세대는 직장, 거리, 육아, 경제활동으로 인해 부모님의 상태를 정기적으로 확인하기 어렵다."
+    },
+    {
+      "type": "paragraph",
+      "text": "동시에 65세 이상 건강한 시니어 중에는 짧은 시간, 동네 근처에서, 사회적 의미가 있는 일을 원하는 인력이 존재한다. 기존 공공 노인일자리와 돌봄서비스는 존재하지만, 자녀가 직접 결제하고 원하는 빈도와 내용을 선택하는 민간형 정기 안부·동행 서비스는 차별화 여지가 있다."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "3. 해결 방안"
+    },
+    {
+      "type": "paragraph",
+      "text": "건강한 시니어 파트너가 고령 부모님 댁을 정기 방문하고, 방문 후 자녀에게 간단한 안심 리포트를 제공한다."
+    },
+    {
+      "type": "paragraph",
+      "text": "제공 가능한 서비스 범위:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "안부 확인"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "말벗 및 정서지원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "산책 동행"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "약 복용 여부 확인"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "식사·생활 상태 확인"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "병원·약국 동행"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "장보기 동행"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "스마트폰 사용 도움"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "방문 후 자녀에게 리포트 전송"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "초기 제외 업무:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "목욕"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "배변·기저귀 케어"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "침대 이동·무거운 부축"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "의료행위"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "중증 치매 단독 돌봄"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "야간 간병"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "영유아 단독 돌봄"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "4. 타겟 고객"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "1차 고객: 비용을 지불하는 자녀 세대"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "40~60대 직장인"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "부모님과 따로 사는 자녀"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "맞벌이 부부"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "지방 부모님을 둔 수도권 거주자"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "요양등급은 없지만 혼자 계신 부모님이 걱정되는 가족"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "병원 갈 때마다 연차를 쓰기 어려운 가족"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "2차 고객: 서비스를 받는 고령자"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "80세 이상 고령자"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "독거 어르신"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "노부부 가구"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "경증 인지저하 또는 외로움이 있는 어르신"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "요양보호까지는 필요하지 않지만 정기 확인이 필요한 어르신"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "공급자: 건강한 시니어 파트너"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "65~75세 전후의 건강한 시니어"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "스마트폰 사용 가능자"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "시간 약속과 비밀유지를 잘 지키는 사람"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "전직 요양보호사, 간호조무사, 사회복지사, 교사, 자원봉사 경험자 우대"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "5. 시장 및 경쟁 환경"
+    },
+    {
+      "type": "paragraph",
+      "text": "유사 서비스는 이미 존재한다. 공공 영역에는 노인맞춤돌봄서비스, 노인일자리·노노케어, 지역사회서비스 투자사업 등이 있고, 민간 영역에는 병원동행 서비스와 AI 안부전화 서비스가 존재한다."
+    },
+    {
+      "type": "paragraph",
+      "text": "그러나 본 사업은 다음과 같이 차별화한다."
+    },
+    {
+      "type": "paragraph",
+      "text": "| 구분 | 기존 서비스 | 본 사업의 차별점 |"
+    },
+    {
+      "type": "paragraph",
+      "text": "|---|---|---|"
+    },
+    {
+      "type": "paragraph",
+      "text": "| 공공 노인맞춤돌봄 | 대상 조건과 제공 범위가 정해짐 | 자녀가 직접 결제하고 원하는 빈도 선택 |"
+    },
+    {
+      "type": "paragraph",
+      "text": "| 노노케어 | 공공 일자리 중심 | 민간 구독형 서비스와 가족 리포트 결합 |"
+    },
+    {
+      "type": "paragraph",
+      "text": "| 병원동행 | 건별 동행 중심 | 정기 방문 안부확인과 병원동행 패키지화 |"
+    },
+    {
+      "type": "paragraph",
+      "text": "| AI 안부전화 | 전화·AI 중심 | 실제 사람이 방문하여 생활 상태 확인 |"
+    },
+    {
+      "type": "paragraph",
+      "text": "| 일반 간병 | 신체 케어 중심 | 간병이 아닌 생활동행·정서지원 중심 |"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "6. 상품 구성 및 가격안"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "기본형: 부모님 안심방문 주 2회"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "가격: 주 150,000원~170,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "방문: 주 2회, 회당 90분"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "내용: 안부확인, 말벗, 생활상태 확인, 약 복용 확인, 가족 리포트"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "적합 고객: 혼자 계시지만 거동이 비교적 양호한 부모님"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "표준형: 부모님 안심방문 주 3회"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "가격: 주 200,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "방문: 주 3회, 회당 90분"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "내용: 기본형 + 산책/장보기 동행 일부 포함"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "추천 상품: 초기 핵심 상품"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "동행형: 병원·약국 동행"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "가격: 건당 40,000원~70,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "내용: 병원 접수, 대기, 약국 동행, 귀가 확인, 가족에게 결과 리포트"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "주의: 의료적 판단·설명은 하지 않음"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "7. 시니어 파트너 보상 구조"
+    },
+    {
+      "type": "paragraph",
+      "text": "주 20만 원 상품 기준 추천 배분:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "가족 결제금액: 주 200,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "시니어 파트너 지급: 주 135,000원~145,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "회사 운영 몫: 주 55,000원~65,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "권장 비율: 시니어 70%, 회사 30%"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "예시:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "주 3회 × 회당 90분"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "1회 방문수당 45,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "주 지급액 135,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "리포트 누락 없음·무결근 보너스 주 5,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "총 지급액 주 140,000원"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "추가 수당:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "병원동행: +10,000원~20,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "장보기동행: +5,000원~10,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "장거리 교통비: 실비 또는 정액"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "주말·공휴일: +20~30%"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "8. 운영 방식"
+    },
+    {
+      "type": "paragraph",
+      "text": "1. 지역 선정"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "초기에는 1개 구 또는 1~2개 동 단위로 시작한다."
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "이동거리를 줄이고 신뢰를 확보하기 위해 동네 기반 매칭을 우선한다."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "2. 시니어 파트너 모집"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "노인복지관, 시니어클럽, 대한노인회 지회, 주민센터, 종교기관, 아파트 커뮤니티, 당근마켓, 지역카페 등을 활용한다."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "3. 선발 및 교육"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "신원확인"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "면접"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "업무범위 교육"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "개인정보 보호 교육"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "응급상황 대응 매뉴얼 교육"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "리포트 작성 교육"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "4. 고객 상담"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "부모님 상태, 거주환경, 희망 방문시간, 금지 업무, 응급연락망을 확인한다."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "5. 매칭 및 방문"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "같은 동네 또는 가까운 지역의 파트너를 우선 배정한다."
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "첫 방문은 운영자가 동행하거나 사전 전화 확인을 진행한다."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "6. 리포트 제공"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "방문 시간"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "어르신 컨디션"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "식사/약 복용 확인"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "특이사항"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "다음 방문 필요사항"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "가족 요청사항 확인"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "9. 홍보 전략"
+    },
+    {
+      "type": "paragraph",
+      "text": "핵심 메시지:"
+    },
+    {
+      "type": "paragraph",
+      "text": "“혼자 계신 부모님께 동네 시니어가 정기 방문하고, 자녀에게 안심 리포트를 보내드립니다.”"
+    },
+    {
+      "type": "paragraph",
+      "text": "주요 홍보 채널:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "네이버 블로그: 부모님 안부, 병원동행, 요양등급 전 단계 키워드 공략"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "네이버 플레이스: 지역 기반 서비스 등록"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "당근마켓: 동네 체험단 모집"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "지역 맘카페/아파트 카페: 베타 이용 가정 모집"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "병원·약국 전단: 병원동행 수요 공략"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "주민센터·복지관 제휴: 신뢰 확보"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "초기 프로모션:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "1회 안부방문 체험: 19,900원~29,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "첫 주 체험: 주 2회 59,000원~79,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "정기 전환 시 체험비 차감"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "10. 정부지원 및 제휴 가능성"
+    },
+    {
+      "type": "paragraph",
+      "text": "본 사업은 사회문제 해결성과 고령자 일자리 창출 성격이 있어 정부지원사업과 연계 가능성이 있다."
+    },
+    {
+      "type": "paragraph",
+      "text": "검토 가능한 루트:"
+    },
+    {
+      "type": "paragraph",
+      "text": "1. 사회적기업가 육성사업"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "소셜벤처 창업 초기 사업화 자금, 멘토링, 공간 지원 가능성"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "2. 예비사회적기업 지정"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "취약계층 일자리 창출, 지역사회 서비스 제공, 사회적 가치 창출을 입증한 뒤 도전"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "3. 시니어인턴십 및 노인일자리 관련 제도"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "60세 이상 인력 고용 시 인건비 지원 가능성 검토"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "단, 프리랜서 매칭이 아닌 직접 고용 구조일 때 유리할 수 있음"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "4. 지역사회서비스 투자사업/전자바우처 제공기관"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "서비스 표준화와 인력 기준을 갖춘 뒤 지자체별 가능성 검토"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "5. 고령친화산업·로컬 창업지원사업"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "방문 리포트, 보호자 알림, 안부 체크 데이터 등 플랫폼 요소를 강화하면 고령친화 서비스 창업으로 접근 가능"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "11. 법적·운영 리스크"
+    },
+    {
+      "type": "paragraph",
+      "text": "주요 리스크:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "요양보호/방문요양/간병과의 경계 문제"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "사고 발생 시 책임 문제"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "고령 파트너의 체력 문제"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "개인정보 노출"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "가족과 파트너 간 사적 거래"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "금전 요구, 물품 구매 대행 중 분쟁"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "응급상황 대응 미흡"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "대응 방안:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "서비스명을 “간병”보다 “생활동행/안부확인”으로 정리"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "금지 업무를 계약서에 명시"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "배상책임보험 검토"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "신원확인 및 교육 이수 필수화"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "방문 체크인/체크아웃 기록"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "가족 리포트 표준화"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "현금 취급 금지"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "응급연락망 확보"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "중증 치매·침상환자·의료행위 요청 고객은 제외 또는 전문기관 연결"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "12. MVP 실행 계획"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "1개월 차: 준비"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "서비스명 확정"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "업무범위·금지업무 정리"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "파트너 모집문 작성"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "고객 상담지/방문 리포트 양식 작성"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "동의서/계약서 초안 작성"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "테스트 지역 1곳 선정"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "2개월 차: 파일럿 모집"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "건강한 시니어 파트너 5명 모집"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "고객 5~10가구 모집"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "1회 체험 또는 4주 테스트 운영"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "운영자가 초기 방문과 리포트를 직접 검수"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "3개월 차: 유료 전환"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "만족 고객 정기상품 전환"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "시니어 파트너 보상 구조 확정"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "고객 후기 확보"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "문제 사례 기반 매뉴얼 수정"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "병원동행 상품 추가 테스트"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "4~6개월 차: 확장"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "같은 구 내 다른 동으로 확장"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "파트너 20명까지 확대"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "네이버 플레이스/블로그/당근 광고 운영"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "지자체·복지관·시니어클럽 제휴 제안"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "사회적기업가 육성사업 또는 로컬 창업지원사업 지원"
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "13. 수익성 예시"
+    },
+    {
+      "type": "paragraph",
+      "text": "표준형 주 20만 원 상품 기준:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "고객 10가구: 월 매출 약 8,000,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "시니어 지급 70%: 약 5,600,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "매출총이익 30%: 약 2,400,000원"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "고객 30가구 기준:"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "월 매출 약 24,000,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "시니어 지급 70%: 약 16,800,000원"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "매출총이익 30%: 약 7,200,000원"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "주의: 매출총이익에서 보험, 상담, CS, 광고비, 교통비 보조, 운영자 인건비, 결제수수료, 리포트 시스템 비용이 빠진다. 따라서 초기에는 고정비를 낮추고 한 지역에서 밀도 있게 운영해야 한다."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "14. 핵심 성공 조건"
+    },
+    {
+      "type": "paragraph",
+      "text": "1. “돌봄”이 아닌 “부모님 안심 리포트”로 포지셔닝"
+    },
+    {
+      "type": "paragraph",
+      "text": "2. 업무범위와 금지업무를 명확히 하여 사고 리스크 축소"
+    },
+    {
+      "type": "paragraph",
+      "text": "3. 좋은 시니어 파트너를 적게 뽑고 철저히 관리"
+    },
+    {
+      "type": "paragraph",
+      "text": "4. 자녀가 믿을 수 있는 신원확인·교육·리포트 체계 구축"
+    },
+    {
+      "type": "paragraph",
+      "text": "5. 처음부터 전국 확장보다 한 동네에서 높은 만족도 확보"
+    },
+    {
+      "type": "paragraph",
+      "text": "6. 정부지원은 사업모델 검증 후 사회적기업/시니어일자리 루트로 접근"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "15. 한 줄 사업 정의"
+    },
+    {
+      "type": "paragraph",
+      "text": "“건강한 시니어에게 의미 있는 동네 일자리를 제공하고, 고령 부모님을 둔 자녀에게 정기 방문 안부확인과 가족 리포트를 제공하는 지역 기반 시니어 안심동행 서비스.”"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "참고 출처"
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "보건복지부 노인맞춤돌봄서비스: https://www.mohw.go.kr/menu.es?mid=a10712010400"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "보건복지부 지역사회서비스: https://www.mohw.go.kr/menu.es?mid=a10709020200"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "사회서비스 전자바우처 지역사회서비스투자사업: https://www.socialservice.or.kr:444/user/htmlEditor/rssi/view2.do?p_sn=8"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "한국노인인력개발원 노인일자리 및 사회활동지원사업: https://www.kordi.or.kr/content.do?cmsId=106"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "사회적기업가 육성사업: https://www.sestartup.or.kr/"
+      ]
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "고령친화산업지원센터: https://www.khidi.or.kr/esenior"
+      ]
+    }
+  ]
+}

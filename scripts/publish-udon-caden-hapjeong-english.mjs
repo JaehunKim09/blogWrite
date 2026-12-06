@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const articlePath = "generated-posts/restaurant/2026-06-22-udon-caden-hapjeong-english.html";
 const metadataPath = "generated-posts/restaurant/2026-06-22-udon-caden-hapjeong-english.json";
-const publishedPath = "C:/Users/kknuh/OneDrive/Desktop/블로그사진/260622우동카덴/published.json";
+const publishedPath = "D:/BlogMedia/260622우동카덴/published.json";
 
 const [content, metadata, envText] = await Promise.all([
   readFile(articlePath, "utf8"),

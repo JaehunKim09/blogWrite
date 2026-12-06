@@ -2,12 +2,12 @@
 import json, pathlib, html, requests, importlib.util, urllib.parse
 from datetime import datetime, timezone, timedelta
 
-MIGRATE='/mnt/c/workspace/blogger-migration/migrate_one.py'
+MIGRATE='/mnt/d/workspace/blogger-migration/migrate_one.py'
 spec=importlib.util.spec_from_file_location('migrate_one', MIGRATE)
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 KST=timezone(__import__('datetime').timedelta(hours=9))
-STATE=pathlib.Path('/mnt/c/workspace/blogger-migration-state.json')
-PHOTO_ROOT=pathlib.Path('/mnt/c/Users/kknuh/OneDrive/Desktop/블로그사진')
+STATE=pathlib.Path('/mnt/d/workspace/blogger-migration-state.json')
+PHOTO_ROOT=pathlib.Path('/mnt/d/BlogMedia')
 BLOG_ID='1998720908140516209'
 LOGNO='222453726255'
 

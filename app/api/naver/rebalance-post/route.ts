@@ -15,9 +15,11 @@ import {
   removeExistingNaverImageByFileName,
   removeCoupangLinkFromExistingPost,
   replaceExistingNaverPostContentWithImages,
+  replaceTextInExistingNaverPost,
   seoUpdateExistingNaverRestaurantPost,
   setExistingNaverPostCategory,
 } from "../../../../lib/naver-browser";
+import { createNaverRepresentativeThumbnail } from "../../../../lib/naver-thumbnail";
 
 export const runtime = "nodejs";
 
@@ -27,6 +29,7 @@ type MaintenanceMode =
   | "readableRebalance"
   | "replace"
   | "insertText"
+  | "replaceText"
   | "category"
   | "inspect"
   | "moveImageAfterHeading"
@@ -36,6 +39,7 @@ type MaintenanceMode =
   | "controls"
   | "click"
   | "representativeImage"
+  | "representativeStyle"
   | "seoUpdate"
   | "removeCoupang"
   | "fixCoupangDisclosureQuote";
@@ -49,10 +53,13 @@ type MaintenanceRequest = {
   title?: string;
   postBody?: string;
   insertText?: string;
+  replacements?: Array<{ from: string; to: string }>;
   imagePaths?: string[];
   imagePath?: string;
   imageFileName?: string;
   headingText?: string;
+  representativeTitle?: string;
+  representativeSubtitle?: string;
   categoryName?: string;
   visibility?: "PUBLIC" | "PRIVATE";
 };
@@ -63,6 +70,7 @@ const maintenanceModes = new Set<MaintenanceMode>([
   "readableRebalance",
   "replace",
   "insertText",
+  "replaceText",
   "category",
   "inspect",
   "moveImageAfterHeading",
@@ -72,6 +80,7 @@ const maintenanceModes = new Set<MaintenanceMode>([
   "controls",
   "click",
   "representativeImage",
+  "representativeStyle",
   "seoUpdate",
   "removeCoupang",
   "fixCoupangDisclosureQuote",
@@ -146,6 +155,9 @@ export async function POST(request: Request) {
         insertText: body.insertText ?? "",
       });
       break;
+    case "replaceText":
+      result = await replaceTextInExistingNaverPost({ blogId: body.blogId, logNo, replacements: body.replacements ?? [] });
+      break;
     case "category":
       result = await setExistingNaverPostCategory({
         blogId: body.blogId,
@@ -162,6 +174,25 @@ export async function POST(request: Request) {
         visibility: body.visibility,
       });
       break;
+    case "representativeStyle": {
+      if (!body.imagePath?.trim()) {
+        return NextResponse.json({ error: "대표사진 원본 imagePath가 필요합니다." }, { status: 400 });
+      }
+      const generated = await createNaverRepresentativeThumbnail({
+        sourcePath: body.imagePath,
+        title: body.representativeTitle?.trim() || body.title?.trim() || "맛집 후기",
+        subtitle: body.representativeSubtitle?.trim() || "맛집 후기",
+      });
+      const updated = await addRepresentativeImageToExistingNaverPost({
+        blogId: body.blogId,
+        logNo,
+        imagePath: generated.outputPath,
+        categoryName: body.categoryName,
+        visibility: body.visibility,
+      });
+      result = { ...updated, representativeImage: generated };
+      break;
+    }
     case "representativeImage":
       result = await addRepresentativeImageToExistingNaverPost({
         blogId: body.blogId,

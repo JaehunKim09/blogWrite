@@ -6,7 +6,7 @@ const BLOG_ID = '1998720908140516209';
 const BLOG_URL = 'https://hunystyload.blogspot.com/';
 const WORK = 'blogger-migration';
 const STATE = 'blogger-migration-state.json';
-const PHOTO_ROOT = 'C:/Users/kknuh/OneDrive/Desktop/블로그사진';
+const PHOTO_ROOT = 'D:/BlogMedia';
 const BLOGGER_API = `https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts/`;
 
 const htmlEsc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

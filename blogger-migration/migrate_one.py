@@ -151,9 +151,19 @@ def download_images(images, folder):
 
 def infer_store(title, paras):
     body='\n'.join(paras)
+    if '그랜드워커힐' in title or '워커힐' in title or '더뷔페' in title or '더 뷔페' in title or '워커힐' in body or '더 뷔페' in body: return '워커힐더뷔페','Grand Walkerhill The Buffet'
+    if '채선당' in title or '채선당' in body or '송파하비오점' in body or '자연한가득' in body: return '채선당송파하비오점','Chaeseondang Songpa Habaio'
+    if '푸라닭' in title or '푸라닭' in body or '마요피뇨' in title or '마요피뇨' in body: return '푸라닭문정점','Puradak Munjeong'
+    if '스미비부타동' in title or '스미비부타동' in body: return '스미비부타동','Sumibi Butadon'
+    if '대진도원참치' in title or '대진 도원참치' in title or '대진도원참치' in body or '대진 도원참치' in body: return '대진도원참치','Daejin Dowon Tuna'
+    if '처갓집양념치킨' in title or '처갓집 양념치킨' in title or '처갓집양념치킨' in body or '처갓집 양념치킨' in body or '처갓집슈프림' in body: return '처갓집양념치킨세곡점','Cheogajip Yangnyeom Chicken Segok'
+    if '옹기족발' in title or '옹기 족발' in title or '옹기족발' in body or '옹기 족발' in body: return '옹기족발','Onggi Jokbal'
     if '빕스' in title or 'VIPS' in title or '빕스 송파 현대 가든파이브점' in body or '가든파이브빕스' in body: return '빕스','VIPS Garden Five'
     if '함지가든' in title or '함지가든' in body or '오삼불고기' in title or '오삼불고기' in body: return '함지가든','Hamji Garden'
     if '초밥에진심' in title or '초밥에 진심' in title or '초밥에진심' in body or '초밥에 진심' in body: return '초밥에진심','Chobape Jinsim'
+    if '요아정' in title or '요아정' in body or '요거트아이스크림의정석' in body: return '요아정석촌호수점','Yoajung Seokchon Lake'
+    if '성민양꼬치' in title or '성민 양꼬치' in title or '성민양꼬치' in body or '성민 양꼬치' in body: return '성민양꼬치','Seongmin Lamb Skewers'
+    if '버터떡' in title or '버터떡' in body or '타르트89' in title or '타르트89' in body: return '타르트89송파점','Tart 89 Songpa'
     if '산체스커피' in title or '산체스 커피' in title or '산체스커피' in body or '산체스 커피' in body or '두쫀쿠' in title or '두쫀쿠' in body: return '산체스커피','Sanchez Coffee'
     if '우모크' in title or '우모크' in body: return '우모크','Umok'
     if '툇마루집된장예술' in title or '툇마루집 된장예술' in title or '툇마루집된장예술' in body or '툇마루집 된장예술' in body: return '툇마루집된장예술','Toetmarujip Doenjang Yesul'
@@ -208,6 +218,7 @@ def infer_store(title, paras):
     if '밀국수' in title or '밀국수' in body: return '밀국수','Milguksu'
     if '장독대' in title or any('장독대' in p for p in paras): return '장독대김치찌개','Jangdokdae Kimchi Jjigae'
     if '카파노' in title or any('카파노' in p for p in paras): return '카파노','Kapano'
+    if '맛있는돈까스' in title or '맛있는 돈까스' in title or '맛있는돈까스' in body or '맛있는 돈까스' in body: return '맛있는돈까스','Matinneun Donkatsu'
     if '연가츠' in title or any('연가츠' in p for p in paras): return '연가츠','Yeongatsu'
     t=re.sub(r'\[[^\]]+\]','',title)
     toks=re.findall(r'[가-힣A-Za-z0-9]+',t)
@@ -300,6 +311,220 @@ def make_article(post, saved):
     place=primary_place(post)
     store_ko, store_en=infer_store(title_ko,paras)
     body='\n'.join(paras)
+    if store_ko == '스미비부타동':
+        blogger_title='Sumibi Butadon Hapjeong Review: Butadon, Mazesoba, Prices and Date-Dining Tips'
+        search_desc='English review of Sumibi Butadon Hapjeong (스미비부타동 합정점), based on a February 2026 Naver date visit with butadon, mazesoba, visit-time prices, kiosk ordering and a map.'
+        labels=['Hapjeong Restaurants','Mapo Restaurants','Seoul Restaurants','Butadon','Mazesoba','Japanese Rice Bowl','스미비부타동']
+        alts=[
+            'Sumibi Butadon Hapjeong restaurant exterior or sign',
+            'Sumibi Butadon Hapjeong interior with counter seating',
+            'Butadon and mazesoba orders from the Hapjeong visit',
+            'Sumibi butadon topped with pork and green onions',
+            'Mazesoba bowl at Sumibi Butadon Hapjeong',
+            'Close-up of the pork topping on the butadon',
+            'Counter seating at the compact Hapjeong restaurant',
+            'Kiosk ordering area at Sumibi Butadon',
+            'Butadon served with its cover during the source visit',
+            'Mazesoba mixed before eating',
+            'Condiment and seasoning tip at Sumibi Butadon',
+            'Additional food photo from the Sumibi Butadon visit'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul><li><strong>Restaurant:</strong> Sumibi Butadon Hapjeong (스미비부타동 합정점)</li><li><strong>Area:</strong> Hapjeong, Mapo-gu, Seoul.</li><li><strong>Nearest subway station:</strong> The source says Hapjeong Station is about a 10-minute walk.</li><li><strong>Parking:</strong> Not mentioned in the source post.</li></ul>'''
+        content=f"""
+<p>Sumibi Butadon Hapjeong (스미비부타동 합정점) is a compact restaurant near Hapjeong Station serving butadon and mazesoba. This English migration is based on a February 2026 date visit with the writer's wife, and preserves the source details that are most useful for planning: the two dishes, visit-time prices, kiosk ordering, and the seasoning tip for each bowl.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>A Casual Hapjeong Date-Dinner Find</h2>
+<p>The couple happened to find Sumibi Butadon while looking for dinner during a date. The writer describes the restaurant as a satisfying discovery with good value, rather than a place they had planned far in advance.</p>
+<p>From Hapjeong Station, the source estimates roughly a 10-minute walk. The restaurant itself is small, with mostly counter seats and about two four-person tables. The writer thought it would work well for solo dining as well as a casual date.</p>
+<h2>Menu and Visit-Time Prices</h2>
+<ul><li><strong>Mazesoba:</strong> 11,000 won</li><li><strong>Sumibi butadon:</strong> 10,000 won</li></ul>
+<p>These are prices recorded in the February 2026 source visit, not a guarantee of the current menu. Ordering was done through a kiosk.</p>
+{''.join(img_html[2:5])}
+<h2>What the Butadon Was Like</h2>
+<p>The butadon arrived covered. The source explains that the diner should lift out the pork and green onions from the covered plate and eat them with the rice. The writer found the meat appealing both visually and in taste.</p>
+<p>Because the pork can feel slightly rich as the meal continues, the restaurant's wall tip was useful: add the chili-oil sauce to the butadon. The writer tried it at exactly that point and found the flavor much more enjoyable.</p>
+<h2>How to Eat the Mazesoba</h2>
+<p>The mazesoba should simply be mixed before eating. The wall instructions also recommended adding kelp vinegar to the mazesoba, while the chili-oil sauce was paired with the butadon.</p>
+{''.join(img_html[5:])}
+<h2>Practical Tips</h2>
+<ul><li>Expect a small, counter-focused restaurant with a couple of four-person tables.</li><li>The source estimates about a 10-minute walk from Hapjeong Station.</li><li>Use the kiosk to order.</li><li>Try chili oil with the butadon and kelp vinegar with the mazesoba, following the restaurant's wall tip.</li><li>Current hours, parking, reservations, and current prices were not confirmed in the source post.</li></ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are exploring Korean restaurant stops around Seoul, compare this with <a href="https://hunystyload.blogspot.com/2026/06/udon-caden-hapjeong-review-kitsune-udon.html">Udon Caden Hapjeong Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/mullae-dong-donkatsu-yeongdeungpo.html">Mullae-dong Donkatsu Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/qinghai-moran-station-review-injeolmi.html">Qinghai Moran Station Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on this source visit, Sumibi Butadon Hapjeong is a practical choice for a casual date or solo meal when you want butadon or mazesoba at moderate visit-time prices. The strongest details are the compact counter-style setting, kiosk ordering, and the simple sauce pairing that helps balance the butadon's richness.</p>
+<p>#KoreaFood #SeoulFood #HapjeongRestaurants #MapoFood #Butadon #Mazesoba #JapaneseFoodInSeoul #SeoulDateFood #SoloDiningSeoul #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'11,000 won'}
+    if store_ko == '옹기족발':
+        blogger_title='Onggi Jokbal Ilwon-dong Review: Half Jokbal and Bossam Set, Price and Family Dining'
+        search_desc='English review of Onggi Jokbal Ilwon Main Branch (옹기족발 일원본점) in Seoul, based on a 2026 Naver family dinner with a 51,000 won half jokbal and bossam set, gabrib-sal bossam, address and map.'
+        labels=['Ilwon-dong Restaurants','Gangnam Restaurants','Seoul Restaurants','Jokbal','Bossam','Korean Family Dining','옹기족발']
+        alts=[
+            'Onggi Jokbal Ilwon Main Branch restaurant or food photo from the source visit',
+            'Onggi Jokbal dining table and restaurant interior',
+            'Half jokbal and half bossam set at Onggi Jokbal',
+            'Korean side dishes served with the jokbal and bossam meal',
+            'Vegetable side dish next to the Korean jokbal meal',
+            'Bossam made with gabrib-sal at Onggi Jokbal',
+            'Close-up of the jokbal and bossam family dinner set'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Restaurant:</strong> Onggi Jokbal Ilwon Main Branch (옹기족발 일원본점)</li>
+<li><strong>Area:</strong> Ilwon-dong, Gangnam, Seoul, based on the Naver map block.</li>
+<li><strong>Nearest subway station:</strong> Not confirmed in the source post.</li>
+<li><strong>Parking:</strong> Not mentioned in the source post.</li>
+</ul>'''
+        content=f"""
+<p>Onggi Jokbal Ilwon Main Branch (옹기족발 일원본점) is a jokbal and bossam restaurant in Ilwon-dong, Gangnam, Seoul. This English migration is based on a February 2026 Naver family dinner for four, where the group ordered a half jokbal and half bossam set for 51,000 won. The source is especially useful for the gabrib-sal bossam detail and the busy, spacious group-dining atmosphere.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>Visit Context: A Family Birthday Dinner</h2>
+<p>The writer’s birthday was approaching, so he visited with his father-in-law, his older brother, and his brother’s wife. After considering what to eat, the group chose jokbal because the writer had visited Onggi Jokbal before and remembered the food positively.</p>
+<p>They arrived around dinner time after work, when the restaurant was busy. The group waited briefly before getting a table. Ordering was done through the kiosk placed on the table.</p>
+<h2>What We Ordered and the Visit-Time Price</h2>
+<ul>
+<li><strong>Half jokbal and half bossam:</strong> 51,000 won during the February 2026 source visit.</li>
+</ul>
+<p>The price above is preserved as a visit-time fact from the Naver post, not a guarantee of the current menu. The source does not provide current opening hours, parking details, or confirmed subway access.</p>
+{''.join(img_html[2:4])}
+<h2>Bossam Made With Gabrib-sal</h2>
+<p>The source highlights the bossam as the strongest reason to remember this restaurant. While many restaurants use pork foreleg and more expensive places may use pork belly, Onggi Jokbal makes its bossam with gabrib-sal. The writer says the bossam was particularly delicious.</p>
+<p>The basic side-dish setting was simple, and the writer personally liked the vegetables served next to the radish greens. These small details are kept as personal impressions from the original visit rather than general claims about every current serving.</p>
+{''.join(img_html[4:])}
+<h2>Atmosphere and Group-Dining Notes</h2>
+<p>The source describes Onggi Jokbal as a long-running-looking restaurant in the Ilwon-dong area, with many customers and a relatively spacious dining room. The visit included people dining as groups and friends, so it appears in the source as a natural choice for a casual family meal or gathering.</p>
+<ul>
+<li><strong>Source-backed order:</strong> half jokbal and half bossam.</li>
+<li><strong>Source-backed price:</strong> 51,000 won at the time of the visit.</li>
+<li><strong>Ordering:</strong> table kiosk.</li>
+<li><strong>Not confirmed:</strong> current prices, hours, parking, reservations, and nearest subway exit.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing Korean comfort-food and group-dining spots, see <a href="https://hunystyload.blogspot.com/2026/08/gukga-gongin-jingalbi-seongnam-review.html">Gukga Gongin Jingalbi Seongnam Korean BBQ Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/seongmin-lamb-skewers-sadang-station.html">Seongmin Lamb Skewers Sadang Station Review</a>, and <a href="https://hunystyload.blogspot.com/2026/07/jangdokdae-kimchi-jjigae-yatap-review.html">Jangdokdae Kimchi Jjigae Yatap Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on this source visit, Onggi Jokbal (옹기족발) is a practical Ilwon-dong option for a family or group meal when you want jokbal and bossam together. The most distinctive detail is the gabrib-sal bossam, while the useful planning facts are the 51,000 won half-and-half set from the visit, table-kiosk ordering, and the busy but spacious dinner setting.</p>
+<p>#KoreaFood #SeoulFood #GangnamRestaurants #IlwonDongFood #Jokbal #Bossam #KoreanPork #SeoulDinner #KoreanFamilyDining #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'51,000 won'}
+    if store_ko == '성민양꼬치':
+        blogger_title='Seongmin Lamb Skewers Sadang Station Review: Lamb Skewers, Prices and 회식 Tips'
+        search_desc='English review of Seongmin Lamb Skewers (성민양꼬치) near Sadang Station Exit 14, based on a 2026 Naver dinner gathering with lamb skewers, lamb rib skewers, onmyeon prices, address, phone and map.'
+        labels=['Sadang Restaurants','Seoul Restaurants','Lamb Skewers','Korean Chinese Restaurant','Dinner Gathering','성민양꼬치']
+        alts=[
+            'Seongmin Lamb Skewers exterior or sign near Sadang Station',
+            'Dining table setup at Seongmin Lamb Skewers in Sadang',
+            'Lamb skewers grilling over charcoal at Seongmin Lamb Skewers',
+            'Lamb rib skewers cooking on the skewer grill in Sadang',
+            'Onmyeon noodle soup served at Seongmin Lamb Skewers',
+            'Close-up of chewy corn-style noodles in onmyeon soup'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Restaurant:</strong> Seongmin Lamb Skewers (성민양꼬치)</li>
+<li><strong>Area:</strong> Sadang Station, Seoul, based on the source title and hashtags.</li>
+<li><strong>Nearest subway station:</strong> The source mentions the food alley around Sadang Station Exit 14.</li>
+<li><strong>Parking:</strong> Not mentioned in the source post.</li>
+</ul>'''
+        content=f"""
+<p>Seongmin Lamb Skewers (성민양꼬치) is a lamb skewer restaurant near Sadang Station that worked well for an after-work dinner gathering in the source post. This English migration focuses on the visit-time prices, charcoal-grilled lamb skewers, stronger spice profile, and onmyeon noodle soup from the 2026 Naver review.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>Visit Context: After-Work Dinner Near Sadang Station</h2>
+<p>The writer visited Seongmin Lamb Skewers for a company-style evening dinner after work. Expectations were not especially high at first, but the meal turned out better than expected.</p>
+<p>The source describes the area around <strong>Sadang Station Exit 14</strong> as a busy food-and-drink alley, with many restaurants and bars. The writer does not claim to know Sadang well, so this Blogger version keeps the access note limited to what was written in the source.</p>
+<h2>Menu and Prices From the Source Visit</h2>
+<ul>
+<li><strong>Lamb skewers (양꼬치):</strong> 10 pieces for 15,000 won</li>
+<li><strong>Lamb rib meat skewers (양갈비살꼬치):</strong> 10 pieces for 15,000 won</li>
+<li><strong>Onmyeon (온면):</strong> 7,000 won</li>
+</ul>
+<p>These are visit-time prices from the Naver post, not a guarantee of the current menu. The source does not mention current business hours, holidays, parking, or reservation details.</p>
+{''.join(img_html[2:4])}
+<h2>Lamb Skewer Taste: More Spice Than the Usual Korean-Style Skewer Spot</h2>
+<p>The source review says the flavor felt closer to a more traditional lamb skewer style, while still being a Korean restaurant experience. Compared with the lamb skewers the writer usually ate, these seemed to use more spices.</p>
+<p>That was a positive point for him because he does not mind spice or lamb-skewer seasoning. The charcoal also seemed good, because the skewers cooked quickly and were easy to keep eating without long waits.</p>
+<h2>Onmyeon Noodle Soup</h2>
+<p>The onmyeon photo was taken after the writer had already served himself some noodles. He describes the noodles as chewy, possibly corn-style noodles, and the broth as having a kimchi-soup-like feeling.</p>
+<p>The overall comment was very approachable: it tasted like something most people could enjoy, especially as a warm noodle dish alongside lamb skewers and drinks.</p>
+{''.join(img_html[4:])}
+<h2>Room, Atmosphere and Group Suitability</h2>
+<p>The restaurant was larger than the writer expected. Because the source visit was an evening gathering and the area has many restaurants and bars, this post is most useful for readers looking for lamb skewers around Sadang Station after work or for a casual group dinner.</p>
+<ul>
+<li>Good for: after-work drinks, 회식-style group meals, lamb skewer cravings near Sadang Station.</li>
+<li>Best source-backed order: lamb skewers, lamb rib meat skewers, and onmyeon.</li>
+<li>Not confirmed in the source: parking, current hours, exact wait time, and current reservation policy.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing casual Korean dinner spots for drinks and grilled food, see <a href="https://hunystyload.blogspot.com/2026/08/gukga-gongin-jingalbi-seongnam-review.html">Gukga Gongin Jingalbi Seongnam Korean BBQ Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/macken-chicken-moran-station-review.html">Macken Chicken Moran Station Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/qinghai-moran-station-review-injeolmi.html">Qinghai Moran Station Chinese Restaurant Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on the original Naver visit, Seongmin Lamb Skewers (성민양꼬치) is a practical Sadang Station lamb skewer option for people who like charcoal-grilled skewers with a slightly stronger spice profile. The key source-backed reasons to visit are the 10-piece skewer portions, the quick charcoal grilling, the 7,000 won onmyeon, and the easy after-work dinner setting near Exit 14.</p>
+<p>#KoreaFood #SeoulFood #SadangRestaurants #LambSkewers #KoreanChineseFood #SeoulDinner #WhereToEatInSeoul #FoodInKorea #KoreaTravelFood #SadangStation</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'10 pieces for 15,000 won'}
+    if store_ko == '푸라닭문정점':
+        blogger_title='Puradak Munjeong Review: Mayo Pinyon Chicken Delivery with Jalapeno and Devil Sauce'
+        search_desc='English review of Puradak Munjeong (푸라닭 문정점) delivery, based on a February 2026 Naver post about Mayo Pinyon chicken, jalapeno, packaging, discount, and sauce pairing.'
+        labels=['Munjeong Restaurants','Songpa Food','Korean Fried Chicken','Chicken Delivery','Puradak','Mayo Pinyon','푸라닭']
+        alts=[
+            'Puradak Munjeong delivery package from the source visit',
+            'Puradak Mayo Pinyon chicken covered with jalapeno and mayonnaise sauce',
+            'Mayo Pinyon chicken pieces with croutons and jalapeno',
+            'Puradak chicken, pickled radish and Devil sauce delivery set',
+            'Close-up of Mayo Pinyon chicken with jalapeno',
+            'Mayo Pinyon chicken portion from the February 2026 delivery',
+            'Puradak delivery packaging and chicken side items'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Branch:</strong> Puradak Munjeong (푸라닭 문정점)</li>
+<li><strong>Address from the Naver map block:</strong> 10, Munjeong-ro 4-gil, Songpa-gu, Seoul.</li>
+<li><strong>Phone:</strong> 02-404-9206.</li>
+<li><strong>Dining format:</strong> Home delivery; this post does not review dine-in seating.</li>
+</ul>'''
+        content=f"""
+<p>Puradak Munjeong (푸라닭 문정점) was the delivery branch used for a February 2026 home dinner featuring Puradak's Mayo Pinyon chicken. This short English migration keeps the useful source details: the Munjeong branch map information, a 6,000-won discount, the distinctive jalapeno-and-mayonnaise topping, the included Devil sauce, and the writer's honest taste reaction.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>Why the Order Came From Munjeong</h2>
+<p>The writer says a Puradak store had once been near home, but it had disappeared by the time of this order. Because delivery distance matters to him, he expected to order from the Munjeong branch instead. The post describes this as a home-delivery meal rather than an in-person restaurant visit.</p>
+<p>A Coupang discount and other promotions reduced the total by 6,000 won during the source order. The original post does not provide the full menu price, delivery fee, or receipt total, so those figures are not added here.</p>
+<h2>What Arrived</h2>
+<ul>
+<li><strong>Main dish:</strong> Puradak Mayo Pinyon chicken (마요피뇨).</li>
+<li><strong>Included items:</strong> chicken, pickled radish, and Devil sauce.</li>
+<li><strong>Source branch:</strong> Puradak Munjeong, identified by the Naver place map block.</li>
+</ul>
+<p>The writer liked Puradak's packaging and described it as feeling more premium than ordinary delivery packaging. The reusable delivery bag also stood out, although he noted that it would be even better if it were used more practically.</p>
+{''.join(img_html[2:4])}
+<h2>What Mayo Pinyon Tastes Like</h2>
+<p>Mayo Pinyon arrives with a generous amount of jalapeno over the chicken, along with mayonnaise sauce and crouton-like pieces. The writer normally avoids jalapeno because of its heat, but found that the jalapeno in this dish did not taste hot to him.</p>
+<p>The source describes the sauce as mayonnaise-based with basil sauce and sour cream. In the writer's view, the jalapeno helped cut through what could otherwise feel like a slightly rich or creamy flavor. He found the chicken portion larger than it looked and ultimately described the dish as very tasty.</p>
+{''.join(img_html[4:])}
+<h2>Best Sauce Pairing From the Source</h2>
+<p>The Devil sauce sounded hot from its name, but the writer found it milder than expected. His preferred bite was to dip the chicken generously into the Mayo Pinyon sauce, add a little Devil sauce, and then eat a jalapeno piece with it.</p>
+<p>The only uncertain element for him was the crouton. He did not dislike it, but he was not sure what role it played in the dish. That small observation is kept as a personal reaction rather than a general criticism.</p>
+<h2>Practical Tips</h2>
+<ul>
+<li>This source post is about delivery and home dining, not a dine-in review.</li>
+<li>The Naver map block identifies Puradak Munjeong at 10, Munjeong-ro 4-gil, Songpa-gu, Seoul, with phone 02-404-9206.</li>
+<li>The source recorded a 6,000-won discount, but not the complete order total or current delivery fee.</li>
+<li>If you like creamy chicken sauces but worry about jalapeno heat, the writer found the jalapeno surprisingly mild in this order.</li>
+<li>Current menu, prices, delivery coverage, hours, and promotions should be checked before ordering.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing Korean delivery and casual chicken options, see <a href="https://hunystyload.blogspot.com/2026/09/cheogajip-yangnyeom-chicken-segok.html">Cheogajip Yangnyeom Chicken Segok Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/macken-chicken-moran-station-review.html">Macken Chicken Moran Station Review</a>, and <a href="https://hunystyload.blogspot.com/2026/06/lotteria-jamsil-review-awesome-burger.html">Lotteria Jamsil Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on this source delivery visit, Puradak Mayo Pinyon is a creamy chicken option balanced by jalapeno rather than dominated by heat. The most useful details are the Munjeong branch, the 6,000-won promotion, the generous-looking portion, and the writer's sauce combination of Mayo Pinyon, Devil sauce, and jalapeno.</p>
+<p>#KoreaFood #SeoulFood #SongpaFood #MunjeongFood #KoreanFriedChicken #ChickenDelivery #Puradak #MayoPinyon #KoreanDeliveryFood #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'6,000-won discount'}
     if store_ko == '툇마루집된장예술':
         blogger_title='Toetmarujip Doenjang Yesul Insadong Review: Doenjang Bibimbap, Buchujeon and Map'
         search_desc='English review of Toetmarujip Doenjang Yesul (툇마루집된장예술) in Insadong, Seoul, based on a 2022 Naver date visit with doenjang bibimbap, buchujeon, side dishes, address, phone and map.'
@@ -3432,6 +3657,93 @@ def make_article(post, saved):
 <p>#KoreaFood #SeoulFood #ApgujeongRestaurants #GangnamRestaurants #HanwooOmakase #KoreanBeef #Umok #AnniversaryDinner #KoreanFineDining #FoodInKorea #KoreaTravelFood</p>
 """.strip()
         return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'100,000 won'}
+    if store_ko == '요아정석촌호수점':
+        blogger_title='Yoajung Seokchon Lake Review: Dubai Chewy Cookie Yogurt Ice Cream Set and Price'
+        search_desc='English dessert review of Yoajung Seokchon Lake (요아정 석촌호수점), based on a 2026 Naver delivery order of Dubai chewy cookies, yogurt ice cream, set price, address and map.'
+        labels=['Songpa Cafes','Jamsil Desserts','Korean Dessert','Yogurt Ice Cream','Dubai Chewy Cookie','Seoul Food','요아정']
+        alts=[
+            'Yoajung Dubai chewy cookie set packaging from the Seokchon Lake order',
+            'Dubai chewy cookie and yogurt ice cream order from Yoajung Seokchon Lake',
+            'Close-up of a chewy Dubai-style cookie from Yoajung',
+            'Yogurt ice cream paired with Dubai chewy cookies',
+            'Additional dessert photo from the Yoajung Seokchon Lake Naver review'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Dessert shop:</strong> Yoajung Seokchon Lake (요아정 석촌호수점)</li>
+<li><strong>Area:</strong> Seokchon Lake / Jamsil, Songpa, Seoul, based on the source title and hashtags.</li>
+<li><strong>Nearest subway station:</strong> The source hashtags mention Seokchon Station and Jamsil, but no exit number or walking time was provided.</li>
+<li><strong>Parking:</strong> Not mentioned in the source post.</li>
+</ul>'''
+        content=f"""
+<p>Yoajung Seokchon Lake (요아정 석촌호수점) is a Yogurt Ice Cream’s Standard branch in Songpa where the writer ordered the trending Dubai chewy cookie dessert from a nearby area. This English migration is based on a 2026 Naver delivery-style review focused on the Dubai chewy cookie set, the 9,300 won set price, one extra cookie for 4,800 won, and the writer’s honest impression that Yoajung’s version was less sweet and pleasantly chewy.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>Visit Context: Trying Yoajung's Version of the Dubai Chewy Cookie</h2>
+<p>The original post says the Dubai chewy cookie trend was moving beyond individual dessert shops and into franchise brands. After previously trying the dessert elsewhere, the writer wanted to compare Yoajung’s version.</p>
+<p>There was a Yoajung branch near home, but the source says that closer branch did not sell the Dubai chewy cookie. The writer therefore ordered from the Seokchon Lake branch, which was a little farther away but still the nearest available option for this dessert.</p>
+<h2>Prices From the Source Order</h2>
+<ul>
+<li><strong>Dubai chewy cookie set (두쫀쿠세트):</strong> 9,300 won during the February 2026 source order.</li>
+<li><strong>One extra Dubai chewy cookie:</strong> 4,800 won during the source order.</li>
+<li><strong>Order composition:</strong> one yogurt ice cream and two Dubai chewy cookies.</li>
+</ul>
+<p>The writer notes that the dessert tasted good on a previous try too, but the price was not easy to ignore. That price sensitivity is part of the honest review, so this migration keeps it as a practical buying note rather than presenting the dessert as an everyday snack.</p>
+{''.join(img_html[2:4])}
+<h2>How the Dessert Was Shared</h2>
+<p>The order was split simply: the yogurt ice cream and one Dubai chewy cookie went to the writer’s wife, while the writer ate the other Dubai chewy cookie. The cookie felt a little small to him, but he thought it was enough for tasting the trend without making the order too heavy.</p>
+<h2>Taste Notes: Less Sweet and Really Chewy</h2>
+<p>The strongest positive point in the source review is that Yoajung’s version suited the writer’s taste well. He felt it was a little less sweet and had a genuinely chewy texture, which made it easier to enjoy lightly.</p>
+<p>Based on this source order, the practical conclusion was that ordering the dessert from Yoajung may be one of the better ways to try the Dubai chewy cookie trend casually, especially if you want it with yogurt ice cream instead of a heavier cafe drink pairing.</p>
+{''.join(img_html[4:])}
+<h2>Practical Tips Before Ordering</h2>
+<ul>
+<li>The Naver map block identifies the shop as Yogurt Ice Cream’s Standard Seokchon Lake branch (요거트아이스크림의정석 석촌호수점) at 1F 102, 2, Baekjegobun-ro 31-gil, Songpa-gu, Seoul.</li>
+<li>The source order was one Dubai chewy cookie set plus one extra cookie.</li>
+<li>Visit-time prices were 9,300 won for the set and 4,800 won for an additional cookie.</li>
+<li>The writer liked that Yoajung’s version was less sweet and very chewy.</li>
+<li>Availability may differ by branch; the closer branch near the writer did not sell it at the time of the source order.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing Songpa dessert and cafe stops, see <a href="https://hunystyload.blogspot.com/2026/08/sanchez-coffee-songpa-review-dubai.html">Sanchez Coffee Songpa Dubai Chewy Cookie Review</a>, <a href="https://hunystyload.blogspot.com/2026/07/paul-bassett-lotte-world-mall-jamsil.html">Paul Bassett Lotte World Mall Jamsil Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/starbucks-pangyo-station-ro-review.html">Starbucks Pangyo Station-ro Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Yoajung Seokchon Lake (요아정 석촌호수점) worked well as a casual way to try the Dubai chewy cookie trend with yogurt ice cream. The key source details are the 9,300 won set, the 4,800 won extra cookie, the small-but-enough cookie size, and the less-sweet chewy texture that matched the writer’s preference.</p>
+<p>#KoreaFood #SeoulDessert #SongpaDessert #JamsilDessert #Yoajung #YogurtIceCream #DubaiChewyCookie #KoreanDessert #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'9,300 won'}
+    if store_ko == '타르트89송파점':
+        blogger_title='Tart 89 Songpa Review: Butter Rice Cake, Fruit Tarts, Coffee and Delivery Prices'
+        search_desc='English review of Tart 89 Songpa (타르트89 송파점), based on a March 2026 delivery order with butter rice cake, fruit tarts, Americano and visit-time prices.'
+        labels=['Songpa Desserts','Seoul Cafes','Korean Dessert','Butter Rice Cake','Fruit Tart','Delivery Food','타르트89']
+        alts=['Tart 89 Songpa delivery order with butter rice cake and tarts','Butter rice cake pieces from Tart 89 Songpa','Blueberry tart from the Tart 89 delivery order','Egg tart and coffee from Tart 89 Songpa','Cream bread included as a service item','Close-up of the chewy butter rice cake texture','Tart 89 dessert order arranged at home','Additional butter rice cake photo from the source visit','Tart and Americano delivery order from Tart 89']
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '<h2>Location</h2><p>Tart 89 Songpa (타르트89 송파점), 136 Garak-ro, Songpa-gu, Seoul. The source post was a delivery order, and nearest subway access, parking, and current hours were not confirmed.</p>'
+        content=f"""
+<p>Tart 89 Songpa (타르트89 송파점) is a tart shop that appeared in this March 2026 Naver review because the writer wanted to try the newly trending Korean butter rice cake, or <strong>butter tteok (버터떡)</strong>. The order also included blueberry tart, egg tart, and Americano, with the original visit-time prices preserved below.</p>
+{location_html}
+<h2>Order and Visit-Time Prices</h2>
+<ul><li><strong>Butter rice cake:</strong> six pieces for 5,500 won</li><li><strong>Condensed milk add-on:</strong> 1,000 won</li><li><strong>Blueberry tart:</strong> 3,900 won</li><li><strong>Egg tart:</strong> 3,500 won</li><li><strong>Americano:</strong> 2,500 won</li></ul>
+<p>The source says the minimum order was 15,000 won, so the writer added tarts and coffee to reach the delivery minimum. These are prices from the source order, not a guarantee of the current menu.</p>
+{''.join(img_html[:3])}
+<h2>Why We Ordered Butter Rice Cake</h2>
+<p>The writer first saw butter rice cake discussed on a Korean entertainment broadcast and wondered what it would taste like. After earlier food trends such as Dubai chewy cookies and spring cabbage bibimbap, butter rice cake was described as the next trend to try. Tart 89 was the only nearby place available for delivery, so the order was placed through Coupang Eats.</p>
+<h2>What the Butter Rice Cake Tasted Like</h2>
+<p>The round pieces flattened after one bite and had a chewy center. While eating with his wife, the writer eventually connected the flavor to <strong>kkaechal-bbang</strong>, a Korean glutinous rice bread. His conclusion was honest and restrained: the butter rice cake was interesting to try, but it did not feel especially remarkable.</p>
+{''.join(img_html[3:6])}
+<h2>Tarts, Coffee and the Complimentary Bread</h2>
+<p>The blueberry tart and egg tart were ordered because Tart 89 is a tart shop. The writer found them edible and acceptable, but did not describe them as a standout discovery. A cream bread was included as a complimentary item, and that was more enjoyable than expected.</p>
+<p>The Americano completed the minimum-order total. The source writer was unsure whether he would order the coffee again, so this post keeps that as a personal reaction rather than a general judgment about the cafe.</p>
+{''.join(img_html[6:])}
+<h2>Practical Tips</h2>
+<ul><li>The source order was delivered through Coupang Eats rather than a dine-in visit.</li><li>Butter rice cake was six pieces for 5,500 won, with condensed milk available for 1,000 won.</li><li>The source map identifies Tart 89 Songpa at 136 Garak-ro, Songpa-gu, Seoul, with phone 0507-1397-1623.</li><li>Current availability, delivery coverage, hours, parking, transit access, and prices should be checked before ordering.</li></ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>For more Korean dessert ideas, see <a href="https://hunystyload.blogspot.com/2026/08/sanchez-coffee-songpa-review-dubai.html">Sanchez Coffee Songpa Dubai Chewy Cookie Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/mamoe-cafe-namsan-review-einspanner.html">Mamoe Cafe Namsan Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/starbucks-pangyo-station-ro-review.html">Starbucks Pangyo Station-ro Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on this source delivery order, Tart 89 Songpa is a convenient place to try butter rice cake with tarts and coffee when the trend makes you curious. The most useful details are the six-piece 5,500-won price, the 15,000-won minimum order, the kkaechal-bbang-like texture, and the complimentary cream bread that pleasantly exceeded expectations.</p>
+<p>#KoreaFood #SeoulDessert #SongpaDessert #ButterRiceCake #ButterTteok #FruitTart #KoreanDessert #SeoulDeliveryFood #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'5,500 won'}
     if store_ko == '산체스커피':
         blogger_title='Sanchez Coffee Songpa Review: Dubai Chewy Cookies, Americano and Delivery Price'
         search_desc='English cafe review of Sanchez Coffee (산체스커피) in Songpa, based on a 2026 Naver delivery visit trying Dubai chewy cookies, Americano, 15,900 won order price, address and map notes.'
@@ -3609,6 +3921,205 @@ def make_article(post, saved):
 <p>#KoreaFood #GwacheonRestaurants #GyeonggiFood #KoreanRestaurant #OsamBulgogi #KoreanBBQ #SeoulRaceParkFood #FoodInKorea #KoreaTravelFood #WhereToEatInKorea</p>
 """.strip()
         return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'45,000 won'}
+    if store_ko == '처갓집양념치킨세곡점':
+        blogger_title='Cheogajip Yangnyeom Chicken Segok Review: Korean Fried Chicken Delivery and Supreme Sauce Notes'
+        search_desc='Short English delivery review of Cheogajip Yangnyeom Chicken Segok (처갓집양념치킨 세곡점), based on a 2026 Naver dinner order with two chickens, Supreme sauce hashtags, Coupang Eats delivery context, address, phone and map.'
+        labels=['Gangnam Restaurants','Seoul Delivery Food','Korean Fried Chicken','Chicken Delivery','Cheogajip Chicken','처갓집양념치킨']
+        alts=[
+            'Cheogajip Yangnyeom Chicken delivery box and Korean fried chicken order',
+            'Korean fried chicken from Cheogajip Yangnyeom Chicken Segok delivery order'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul>
+<li><strong>Restaurant:</strong> Cheogajip Yangnyeom Chicken Segok (처갓집양념치킨 세곡점)</li>
+<li><strong>Area:</strong> Segok / Gangnam, Seoul, based on the source hashtags.</li>
+<li><strong>Dining format:</strong> Delivery order from the source post.</li>
+<li><strong>Parking / dine-in details:</strong> Not mentioned in the source post.</li>
+</ul>'''
+        content=f"""
+<p>Cheogajip Yangnyeom Chicken Segok (처갓집양념치킨 세곡점) appears in this 2026 Naver post as a simple but satisfying Korean fried chicken delivery choice for dinner at home. The source is short, so this English migration keeps it practical: why the writer ordered chicken, why two chickens were ordered, and what details were actually confirmed from the original post.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>Visit Context: Dinner Delivery After Work</h2>
+<p>After work, the writer was thinking about what to eat for dinner. His wife suggested chicken, and the source says that in their neighborhood, Cheogajip had recently felt like the strongest delivery choice.</p>
+<p>The post also explains why the order became larger than a normal couple dinner. The writer's older brother was going to stop by briefly, so they ordered two chickens instead of one.</p>
+<h2>What Was Ordered</h2>
+<ul>
+<li><strong>Restaurant:</strong> Cheogajip Yangnyeom Chicken Segok branch (처갓집양념치킨 세곡점), from the source hashtag and Naver place map block.</li>
+<li><strong>Order size:</strong> two chickens, ordered for dinner at home.</li>
+<li><strong>Delivery context:</strong> the source hashtags mention Coupang Eats and delivery chicken.</li>
+<li><strong>Menu clue:</strong> the hashtags include Cheogajip Supreme (처갓집슈프림), but the source text does not type a full itemized order or price.</li>
+</ul>
+<p>Because the original text does not show exact menu names, current prices, delivery fee, or a receipt total, this Blogger version does not invent those numbers.</p>
+<h2>Honest Taste and Portion Notes</h2>
+<p>The source review is more like a quick dinner note than a full restaurant breakdown. The key opinion is clear: when ordering chicken in the neighborhood, Cheogajip felt like the best option to the writer at that time.</p>
+<p>When the food first arrived, the writer wondered whether it really looked like two chickens. After eating, however, the impression changed: it did feel like two chickens after all, and dinner was solved.</p>
+<h2>Practical Tips for English Readers</h2>
+<ul>
+<li>This post is best used as a delivery-food reference, not a dine-in restaurant review.</li>
+<li>The source-backed branch is Cheogajip Yangnyeom Chicken Segok in Gangnam, Seoul.</li>
+<li>The source confirms a two-chicken dinner order and Cheogajip Supreme-related hashtags.</li>
+<li>Current delivery area, prices, discounts, operating hours, and packaging may differ from the 2026 source visit.</li>
+</ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing casual Korean chicken and delivery-style meals, see <a href="https://hunystyload.blogspot.com/2026/08/macken-chicken-moran-station-review.html">Macken Chicken Moran Station Review</a>, <a href="https://hunystyload.blogspot.com/2026/06/lotteria-jamsil-review-awesome-burger.html">Lotteria Jamsil Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/sanchez-coffee-songpa-review-dubai.html">Sanchez Coffee Songpa Delivery Dessert Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Cheogajip Yangnyeom Chicken Segok (처갓집양념치킨 세곡점) comes across here as a reliable neighborhood chicken delivery option for a no-fuss dinner. The useful source facts are the after-work home-delivery context, the two-chicken order, the Coupang Eats delivery clue, and the writer's simple conclusion that dinner was successfully handled.</p>
+<p>#KoreaFood #SeoulFood #KoreanFriedChicken #ChickenDelivery #CheogajipChicken #GangnamFood #KoreanDeliveryFood #FoodInKorea #KoreaTravelFood #SeoulDelivery</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'two chickens'}
+    if store_ko == '대진도원참치':
+        blogger_title='Daejin Dowon Tuna Jeongja Review: Unlimited Tuna, Price, Parking and Room Dining'
+        search_desc='English review of Daejin Dowon Tuna (대진도원참치) near Jeongja Station, based on a 2026 birthday dinner with unlimited tuna, a 59,000 won course, three-hour parking, and room seating.'
+        labels=['Jeongja Restaurants','Bundang Restaurants','Seongnam Restaurants','Tuna Sashimi','Unlimited Tuna','Korean Seafood','대진도원참치']
+        alts=['Daejin Dowon Tuna restaurant meal from the Jeongja birthday dinner', 'Unlimited tuna sashimi course at Daejin Dowon Tuna', 'Tuna head meat and course side dishes at Daejin Dowon Tuna', 'Corn and soy-marinated crab with tuna from the course', 'Fried shrimp and sweet potato served during the tuna course', 'Tuna sashimi pieces resting before eating', 'Rice roll, rice bowl and spicy fish roe soup at the end of the meal']
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul><li><strong>Restaurant:</strong> Daejin Dowon Tuna (대진도원참치)</li><li><strong>Area:</strong> Jeongja-dong, Bundang, Seongnam, based on the source post.</li><li><strong>Nearest station:</strong> The source says Jeongja Station is nearby, but gives no exit or walking time.</li><li><strong>Parking:</strong> The source says parking was available for up to three hours.</li></ul>'''
+        content=f"""
+<p>Daejin Dowon Tuna (대진도원참치) is a Jeongja-dong restaurant where the writer celebrated a birthday with an unlimited tuna course. The source visit is especially useful for English readers because it records the 59,000-won Ilpum course, room seating after a reservation, nearby Jeongja Station access, and three-hour parking.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>Birthday Dinner in a Private Room</h2>
+<p>The visit was for the writer's birthday. A reservation had been made in advance, and the group was guided to a private room. The source also mentions counter seating and table seating, although the exact availability may vary.</p>
+<p>Daejin Dowon Tuna serves the meal in a course format while allowing the tuna to be refilled. The staff explained that most tuna cuts could be refilled, except for the belly cut in the standard course.</p>
+<h2>Menu and Visit-Time Price</h2>
+<ul><li><strong>Ilpum course:</strong> 59,000 won per person.</li><li><strong>Parking:</strong> free for three hours according to the source visit.</li><li><strong>Refills:</strong> the group refilled the tuna approximately three or four times.</li></ul>
+<p>This is the price from the February 2026 Naver visit, not a guarantee of the current menu. Current hours and reservation rules were not confirmed in the source.</p>
+{''.join(img_html[2:5])}
+<h2>Course Dishes Alongside the Tuna</h2>
+<p>The meal began with doenjang soup, black-sesame porridge, and basic side dishes. Additional course items included grilled tuna head meat, sweet corn, tuna mixed into soy-marinated crab, and fried shrimp with sweet potato.</p>
+<p>The tuna presentation made a strong first impression. The writer recommends letting the tuna sit briefly instead of eating it immediately after it arrives. As it warms slightly, the texture becomes softer and the tuna flavor feels more complete.</p>
+{''.join(img_html[5:])}
+<h2>Final Meal and Practical Tips</h2>
+<p>The meal ended with maki, a rice bowl, and spicy fish roe soup. The writer's wife, who normally does not eat fish roe soup, had two bowls, which became one of the clearest positive details in the source review.</p>
+<ul><li>Reserve ahead if you want a private room, based on this visit.</li><li>Jeongja Station is described as close to the restaurant.</li><li>The Ilpum course was 59,000 won per person during the source visit.</li><li>Three-hour parking was mentioned by the writer.</li><li>Eat the tuna slowly and allow it to warm slightly for a softer texture.</li></ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>If you are comparing Korean seafood and celebration-dinner spots, see <a href="https://hunystyload.blogspot.com/2026/08/chobape-jinsim-gangnam-jagok-review.html">Chobape Jinsim Sushi Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/seongmin-lamb-skewers-sadang-station.html">Seongmin Lamb Skewers Sadang Station Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/tokyo-steak-seohyeon-station-review.html">Tokyo Steak Seohyeon Station Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on the source visit, Daejin Dowon Tuna is a suitable Jeongja option for a special dinner when you want unlimited tuna, course-style side dishes, and room seating. The key planning details are the 59,000-won Ilpum price at the time, reservation-based room dining, nearby Jeongja Station access, and three-hour parking.</p>
+<p>#KoreaFood #SeongnamFood #BundangRestaurants #JeongjaRestaurants #TunaSashimi #UnlimitedTuna #KoreanSeafood #SeoulDayTripFood #KoreanRestaurant #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'59,000 won'}
+    if store_ko == '채선당송파하비오점':
+        blogger_title='Chaeseondang Songpa Habaio Review: Shabu-Shabu, 17,900 Won Dinner and Free Parking'
+        search_desc='English review of Chaeseondang Natural Fullness Songpa Habaio (채선당 자연한가득 송파하비오점), based on a March 2026 payday dinner with shabu-shabu, Vietnamese spring-roll ingredients, a 17,900-won dinner and two hours of free parking.'
+        labels=['Songpa Restaurants','Seoul Restaurants','Shabu-Shabu','Korean Hot Pot','Garak-dong Food','Chaeseondang','채선당']
+        alts=[
+            'Chaeseondang Songpa Habaio restaurant food photo',
+            'Shabu-shabu ingredients and vegetables at Chaeseondang',
+            'Vietnamese spring-roll ingredients from the shabu-shabu meal',
+            'Shabu-shabu broth and ingredients cooking at the table',
+            'Vegetables and meat prepared for Korean shabu-shabu',
+            'Spring rolls from the Chaeseondang dinner',
+            'Noodles served after the shabu-shabu meal',
+            'Chaeseondang Songpa Habaio interior or table setting',
+            'Food detail from the March 2026 dinner visit',
+            'Chaeseondang restaurant sign or exterior',
+            'Final meal photo from the Songpa Habaio visit'
+        ]
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2>
+<ul><li><strong>Restaurant:</strong> Chaeseondang Natural Fullness Songpa Habaio (채선당 자연한가득 송파하비오점)</li><li><strong>Area:</strong> Songpa-gu, Seoul, near Garden Five and Songpa Habaio.</li><li><strong>Nearest subway station:</strong> Not confirmed in the source post.</li><li><strong>Parking:</strong> Two hours free according to the source visit.</li></ul>'''
+        content=f"""
+<p>Chaeseondang Natural Fullness Songpa Habaio (채선당 자연한가득 송파하비오점) is a casual shabu-shabu restaurant near Garden Five in Songpa. This English migration is based on a March 2026 payday dinner: the recorded dinner price was 17,900 won, and the source notes two hours of free parking.</p>
+{location_html}
+{''.join(img_html[:2])}
+<h2>A Payday Dinner Near Garden Five</h2>
+<p>The writer and his wife happened to share the same payday and decided to have a good meal after a month of work. They had originally planned to eat shabu-shabu at Garden Five, but the timing became inconvenient, so they searched for a nearby shabu-shabu restaurant instead.</p>
+<p>Chaeseondang was a first visit for the writer. The restaurant was not especially large, but the compact setting also made solo dining seem possible based on this visit.</p>
+<h2>Menu and Visit-Time Price</h2>
+<ul><li><strong>Dinner shabu-shabu:</strong> 17,900 won during the March 2026 source visit.</li><li><strong>Parking:</strong> two hours free, according to the source post.</li></ul>
+<p>The price is preserved as a visit-time fact, not a guarantee of the current menu. Current hours, reservations, and subway access were not confirmed in the source.</p>
+{''.join(img_html[2:5])}
+<h2>Vegetables, Spring Rolls and Noodles</h2>
+<p>The meal included vegetables and ingredients for Vietnamese-style spring rolls, which the writer particularly enjoys. One small disappointment was that minced perilla leaves were not available, even though the writer likes adding them.</p>
+<p>Even so, the spring rolls were enjoyed, and the group also finished the meal with kalguksu noodles. The writer prefers wrapping the spring-roll ingredients with shabu-shabu broth rather than simply using hot water, a personal eating preference from this visit.</p>
+{''.join(img_html[5:])}
+<h2>Practical Tips</h2>
+<ul><li>The source visit records a 17,900-won dinner price.</li><li>Two hours of free parking was mentioned.</li><li>The restaurant was described as relatively compact.</li><li>The writer thought solo shabu-shabu dining could work here.</li><li>Current prices, hours, reservations, and nearest subway access were not confirmed.</li></ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>For more Korean comfort-food ideas, see <a href="https://hunystyload.blogspot.com/2026/08/gukga-gongin-jingalbi-seongnam-review.html">Gukga Gongin Jingalbi Seongnam Review</a>, <a href="https://hunystyload.blogspot.com/2026/10/daejin-dowon-tuna-jeongja-review.html">Daejin Dowon Tuna Jeongja Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/ugly-stove-pangyo-review-value-pasta.html">Ugly Stove Pangyo Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on this source visit, Chaeseondang Songpa Habaio is a practical option for a casual shabu-shabu dinner near the Garden Five area. The useful details are the 17,900-won visit-time dinner price, two hours of free parking, spring-roll ingredients, kalguksu finish, and the possibility of solo dining in a compact restaurant.</p>
+<p>#KoreaFood #SeoulFood #SongpaRestaurants #ShabuShabu #KoreanHotPot #Chaeseondang #GardenFive #KoreanRestaurant #SoloDiningSeoul #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'17,900 won'}
+    if store_ko == '워커힐더뷔페':
+        blogger_title='Grand Walkerhill The Buffet Seoul Review: Weekend Lunch, Snow Crab, Lobster and Parking'
+        search_desc='English review of The Buffet at Vista Walkerhill Seoul (비스타 워커힐 서울 더뷔페), based on a March 2026 second-anniversary weekend lunch with snow crab, lobster, sushi, steak, parking, and a source-recorded price.'
+        labels=['Seoul Hotel Buffets','Walkerhill Seoul','Gwangjin Restaurants','Seoul Restaurants','Hotel Buffet','Weekend Lunch','워커힐더뷔페']
+        alts=['Grand Walkerhill The Buffet restaurant interior or entrance photo'] * len([it for it in saved if not is_decorative_image_url(it.get('source',''))])
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '''<h2>Location</h2><ul><li><strong>Restaurant:</strong> The Buffet at Vista Walkerhill Seoul (비스타 워커힐 서울 더뷔페)</li><li><strong>Area:</strong> Gwangjin-gu, Seoul.</li><li><strong>Parking:</strong> Six hours free according to the source visit.</li></ul>'''
+        content=f"""
+<p>The Buffet at Vista Walkerhill Seoul (비스타 워커힐 서울 더뷔페) is a hotel buffet in Seoul that the writer visited with his wife for their second wedding anniversary. This English migration preserves the practical details from the March 2026 source visit: the weekend lunch price, six-hour free parking, reservation discount, seating and view tips, and the dishes that stood out most.</p>
+{location_html}
+{''.join(img_html[:3])}
+<h2>Anniversary Visit and Weekend Lunch</h2>
+<p>The couple chose The Buffet at Grand Walkerhill for a special anniversary meal. They visited for the weekend lunch, and the source records a total of 188,100 won per person for two people. The writer also says that booking through Naver provided a 5% discount, although current prices and discount conditions should be checked before visiting.</p>
+<p>Weekend lunch was divided into two sessions. Their reservation was for the first session, 11:00–13:00.</p>
+<h2>Parking and Seating Tips</h2>
+<p>The source says parking was free for six hours. When driving, the writer recommends parking on basement level 3 and heading toward Vista Walkerhill, because parking in the tower can involve a much longer walk.</p>
+<p>Seats are not freely self-selected. The writer understood that seating was assigned in reservation order, and an early reservation resulted in a window table. The source distinguishes between a full Han River view and a partial Lotte World Tower view; this visit received the latter. The writer also heard that the Han River view may be less favorable in the evening, so lunch is the source-backed choice for guests prioritizing that view.</p>
+{''.join(img_html[3:8])}
+<h2>What We Ate First: Sushi, Snow Crab and Lobster</h2>
+<p>The meal began with Japanese dishes. Six sushi varieties were available, and the staff asked which types the diners wanted. The writer's practical suggestion is to ask for one of each variety first, then request more of the favorites.</p>
+<p>The standout of this visit was snow crab. Snow crab and lobster were available as unlimited buffet items during the source visit, and the writer found the snow crab exceptionally delicious—better than a previous snow-crab experience in Sokcho, in his personal comparison. Lobster was tried once, while snow crab was returned to repeatedly.</p>
+{''.join(img_html[8:18])}
+<h2>Soup, Sashimi and Meat</h2>
+<p>A welcome soup and gomtang were also part of the meal experience. Gomtang could be ordered by QR code from the table, together with coffee; drinks had to be collected from a separate area near the entrance.</p>
+<p>The sashimi selection included white fish, tuna, and konowada served with flounder. The writer especially liked the tuna belly and felt the sashimi came close to the experience of a specialist tuna restaurant, although some cuts were too cold for his preference.</p>
+<p>For meat, the couple tried tenderloin steak, lamb chops, and grilled mero. The source gives especially strong praise to the lamb chops and mero, noting little lamb odor and recommending trying them more than once.</p>
+{''.join(img_html[18:32])}
+<h2>Noodles, Korean Dishes, Pizza and Dessert</h2>
+<p>The buffet also had Hamheung-style naengmyeon, both bibim and mul versions, plus rice noodles. The writer found the mul-naengmyeon broth cool and clean, making it feel like a useful reset between rounds of richer food.</p>
+<p>Among the Korean dishes, the rice and minari-shrimp jeon were particularly successful for the writer, while the kimchi was less impressive. The pizza was another clear favorite, and the white-truffle pasta stood out more than the tomato and olive-oil pasta.</p>
+<p>Dessert included fruit, cake, bread and gelato. The couple had already reached their limit, but finished with something sweet before leaving.</p>
+{''.join(img_html[32:])}
+<h2>How It Compared With Flavors at Marriott</h2>
+<p>The writer compared The Buffet with Flavors at the Marriott, which he had visited the previous year. His personal conclusion was that Walkerhill had better-tasting food, while Marriott had a better atmosphere. His wife shared the same general impression. The Buffet felt more crowded, so the better choice depends on whether food or atmosphere matters more to you.</p>
+<h2>Practical Tips</h2>
+<ul><li>Weekend lunch source price: 188,100 won per person during the March 2026 visit.</li><li>Source booking tip: Naver reservation was said to provide a 5% discount.</li><li>Parking: six hours free according to the source visit.</li><li>First lunch session: 11:00–13:00.</li><li>Reserve early if you want a window table, because assignment was described as reservation-order based.</li><li>For a Han River view, the source recommends lunch rather than dinner.</li><li>Current prices, discount terms, seating availability and buffet selections may change.</li></ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>For more Korean buffet and special-occasion dining ideas, see <a href="https://hunystyload.blogspot.com/2026/08/vips-garden-five-songpa-review.html">VIPS Garden Five Songpa Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/gukga-gongin-jingalbi-seongnam-review.html">Gukga Gongin Jingalbi Seongnam Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/umok-apgujeong-rodeo-review-hanwoo.html">Umok Apgujeong Rodeo Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on this source visit, The Buffet at Vista Walkerhill Seoul is a strong anniversary or special-occasion buffet choice for diners who prioritize seafood, especially snow crab, along with lamb chops, mero, pizza and white-truffle pasta. The most useful planning details are the weekend lunch session, reservation-order seating, six-hour parking, and the recommendation to arrive at lunch for a better Han River view.</p>
+<p>#KoreaFood #SeoulFood #SeoulHotelBuffet #WalkerhillSeoul #TheBuffet #GwangjinFood #WeekendLunch #SnowCrab #KoreanBuffet #SeoulDateFood #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'188,100 won'}
+    if store_ko == '맛있는돈까스':
+        blogger_title='Matinneun Donkatsu Daecheong Station Review: Green Onion Pork Cutlet, Cheese Cutlet and Prices'
+        search_desc='English review of Matinneun Donkatsu (맛있는돈까스) near Daecheong Station in Seoul, based on a March 2026 dinner with green onion pork cutlet and cheese cutlet.'
+        labels=['Daecheong Station Restaurants','Gangnam Restaurants','Seoul Donkatsu','Korean Pork Cutlet','Cheese Cutlet','맛있는돈까스']
+        alts=['Matinneun Donkatsu restaurant meal from the Daecheong Station dinner', 'Green onion pork cutlet at Matinneun Donkatsu', 'Cheese pork cutlet served in two pieces', 'Cream soup served before the donkatsu', 'Green onion topping on the pork cutlet', 'Cheese cutlet cut open to show melted cheese', 'Shared green onion and cheese donkatsu meal', 'Final bites from the Matinneun Donkatsu dinner']
+        img_html=make_img_html(saved, alts)
+        location_html=location_section_from_place(place, blogger_title) or '<h2>Location</h2><p>Matinneun Donkatsu (맛있는돈까스), 638 Gaepo-ro, Gangnam-gu, Seoul. The source hashtags identify the Daecheong Station area; an exact exit and walking time were not confirmed.</p>'
+        content=f"""
+<p>Matinneun Donkatsu (맛있는돈까스) is a small neighborhood-style pork cutlet restaurant near Daecheong Station in Seoul. This English review is based on a March 2026 after-work dinner featuring green onion pork cutlet and cheese pork cutlet, with the visit-time prices preserved from the source.</p>
+{location_html}
+<h2>Order and Visit-Time Prices</h2>
+<ul><li><strong>Green onion pork cutlet:</strong> 11,000 won</li><li><strong>Cheese pork cutlet:</strong> 11,500 won</li></ul>
+<p>These are prices recorded in the March 2026 source post, not a guarantee of the current menu.</p>
+{''.join(img_html[:2])}
+<h2>A Favorite Neighborhood Donkatsu Stop</h2>
+<p>After work, the writer was craving donkatsu and suggested dinner to his wife. Matinneun Donkatsu is where they usually go when they want pork cutlet; the source says that, even though they visit other places too, this restaurant is chosen roughly seven times out of ten. The shop is not presented as a luxurious or spacious restaurant. Its appeal is the familiar, satisfying neighborhood-diner feeling.</p>
+<p>A cream soup came first, matching the classic Korean-style Western pork cutlet experience. For the writer, eating the soup before the main dish is part of the fun.</p>
+{''.join(img_html[2:4])}
+<h2>Green Onion and Cheese Cutlets</h2>
+<p>The green onion pork cutlet is topped with a generous-looking pile of shredded green onion. The source writer felt that the green onion helped balance the richness of the fried cutlet while keeping the flavor straightforward and comforting.</p>
+<p>The cheese cutlet arrived as two pieces. The couple ordered one of each and shared them, which the source presents as the best combination. Cutting the cheese cutlet soon after it arrived revealed melted cheese, while the green onion cutlet had a more crisp, fresh texture from the topping.</p>
+{''.join(img_html[4:])}
+<h2>Practical Tips</h2>
+<ul><li>The source visit was an after-work dinner with the writer's wife.</li><li>The order was one green onion pork cutlet and one cheese pork cutlet for sharing.</li><li>The source records 11,000 won for the green onion cutlet and 11,500 won for the cheese cutlet.</li><li>The restaurant is described as a small neighborhood donkatsu shop.</li><li>The source hashtags identify the Daecheong Station area, but current hours, parking, reservations, and exact station access were not confirmed.</li></ul>
+<h2>Related Reading on Honesty Road</h2>
+<p>For more Korean pork cutlet ideas, see <a href="https://hunystyload.blogspot.com/2026/07/bulldog-donkatsu-munjeong-station.html">Bulldog Donkatsu Munjeong Station Review</a>, <a href="https://hunystyload.blogspot.com/2026/08/seoho-donkatsu-pangyo-review-cordon.html">Seoho Donkatsu Pangyo Review</a>, and <a href="https://hunystyload.blogspot.com/2026/08/namsan-donkatsu-sopa-ro-23-review.html">Namsan Donkatsu Review</a>.</p>
+<h2>Final Thoughts</h2>
+<p>Based on this source visit, Matinneun Donkatsu is a dependable neighborhood option for a classic Korean pork cutlet meal. The green onion and cheese combination works especially well for sharing: the green onion cuts through the richness, while the cheese cutlet adds a warm, stretchy center.</p>
+<p>#KoreaFood #SeoulFood #DaecheongStation #GangnamFood #KoreanDonkatsu #PorkCutlet #CheeseCutlet #KoreanRestaurant #SeoulRestaurants #FoodInKorea #KoreaTravelFood</p>
+""".strip()
+        return {'title':blogger_title,'content':content,'labels':labels,'searchDescription':search_desc,'store_ko':store_ko,'store_en':store_en,'verifyPhrase':'11,000 won'}
     raise RuntimeError('No article template for this post yet: '+title_ko)
 
 
@@ -3658,6 +4169,16 @@ def is_non_food_diary(post):
     return any(marker in text for marker in diary_markers) and not post.get('places') and not has_food_signal
 
 
+def is_out_of_scope_non_restaurant(post):
+    """Return True for clearly non-food product posts in the category spillover."""
+    title = post.get('title', '')
+    body = '\n'.join(post.get('paras') or [])
+    text = title + '\n' + body
+    product_markers = ['베개', '필로우', '매트리스', '침대', '가전', '제품', '실사용기', '사용기', '언박싱', '텀블러', '화장품']
+    food_markers = ['맛집', '식당', '카페', '메뉴', '주문', '음식', '치킨', '국수', '떡볶이', '돈까스', '고기집', '샤브샤브']
+    return any(marker in text for marker in product_markers) and not any(marker in text for marker in food_markers)
+
+
 def is_non_review_promo(post):
     """Return True for event/referral posts that are not first-hand restaurant reviews.
 
@@ -3705,6 +4226,9 @@ def main():
         return main()
     if is_non_review_promo(post):
         skip_post(state, post, 'Skipped promotional event/referral post in Tasty Road category: no first-hand restaurant/cafe visit, ordered menu, price, or place-map facts to migrate as an English restaurant review.')
+        return main()
+    if is_out_of_scope_non_restaurant(post):
+        skip_post(state, post, 'Skipped clearly non-restaurant product review in Tasty Road category; migration scope is restaurant/cafe food posts only.')
         return main()
     store_ko, store_en=infer_store(post['title'],post['paras'])
     yymmdd=datetime.fromtimestamp((chosen.get('addDate') or 0)/1000, KST).strftime('%y%m%d') if chosen.get('addDate') else datetime.now(KST).strftime('%y%m%d')

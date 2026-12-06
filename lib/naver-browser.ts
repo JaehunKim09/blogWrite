@@ -1,6 +1,6 @@
 import { chromium, type BrowserContext, type Frame, type Locator, type Page } from "playwright";
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 type OpenWriterOptions = {
@@ -8,9 +8,45 @@ type OpenWriterOptions = {
   title: string;
   body: string;
   imagePaths?: string[];
+  videoPath?: string;
   categoryName?: string;
   visibility?: "PUBLIC" | "PRIVATE";
   publish?: boolean;
+};
+
+type NaverNeighborCandidate = {
+  blogId: string;
+  blogUrl: string;
+  sourceUrl: string;
+  keyword: string;
+  title: string;
+  snippet: string;
+  score: number;
+};
+
+type CollectNaverNeighborCandidatesOptions = {
+  keywords: string[];
+  limit?: number;
+  perKeywordLimit?: number;
+  excludeBlogIds?: string[];
+};
+
+type SendNaverNeighborRequestsOptions = {
+  candidates: Array<{ blogId: string; blogUrl?: string; sourceUrl?: string; keyword?: string }>;
+  message: string;
+  dryRun?: boolean;
+  dailyLimit?: number;
+  delayRangeMs?: [number, number];
+  confirmToken?: string;
+};
+
+type NaverNeighborRequestResult = {
+  blogId: string;
+  blogUrl: string;
+  ok: boolean;
+  status: "planned" | "sent" | "skipped" | "login-required" | "failed";
+  reason?: string;
+  currentUrl?: string;
 };
 
 type NaverResult = {
@@ -175,7 +211,46 @@ function hasNaverCredentials() {
   return Boolean(getNaverCredentials());
 }
 
-async function copyToBrowserClipboard(targetPage: Page, text: string) {
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function renderNaverClipboardHtml(text: string) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const blocks: string[] = [];
+  let paragraph: string[] = [];
+
+  const inline = (value: string) => escapeHtml(value).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      blocks.push(`<p>${paragraph.map(inline).join("<br>")}</p>`);
+      paragraph = [];
+    }
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const heading = trimmed.match(/^(#{2,3})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      const level = heading[1].length === 2 ? 2 : 3;
+      blocks.push(`<h${level}>${inline(heading[2].trim())}</h${level}>`);
+    } else if (!trimmed) {
+      flushParagraph();
+    } else {
+      paragraph.push(line);
+    }
+  }
+  flushParagraph();
+  return blocks.join("\n");
+}
+
+async function copyToBrowserClipboard(targetPage: Page, text: string, html?: string) {
   const origins = new Set(["https://blog.naver.com", "https://m.blog.naver.com"]);
   const currentUrl = targetPage.url();
 
@@ -187,9 +262,17 @@ async function copyToBrowserClipboard(targetPage: Page, text: string) {
     await targetPage.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
   }
 
-  await targetPage.evaluate(async (value) => {
+  await targetPage.evaluate(async ({ value, markup }) => {
+    if (markup && navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
+      const item = new ClipboardItem({
+        "text/plain": new Blob([value], { type: "text/plain" }),
+        "text/html": new Blob([markup], { type: "text/html" }),
+      });
+      await navigator.clipboard.write([item]);
+      return;
+    }
     await navigator.clipboard.writeText(value);
-  }, text);
+  }, { value: text, markup: html ?? "" });
 }
 
 async function pasteIntoSelector(targetPage: Page, selector: string, text: string) {
@@ -265,17 +348,17 @@ async function tryAutoLoginNaver(targetPage: Page) {
 async function pasteIntoLocator(
   targetPage: Page,
   locator: ReturnType<Frame["locator"]>,
-  text: string
+  text: string,
+  html?: string
 ) {
   if (!(await locator.isVisible({ timeout: 600 }).catch(() => false))) {
     return false;
   }
 
   await locator.click({ timeout: 2000 });
-  await copyToBrowserClipboard(targetPage, text);
+  await copyToBrowserClipboard(targetPage, text, html);
   await targetPage.keyboard.press("Control+A");
   await targetPage.keyboard.press("Control+V");
-  await targetPage.waitForTimeout(250);
   return true;
 }
 
@@ -298,7 +381,7 @@ async function pasteFirstVisible(
   return false;
 }
 
-async function pasteLastVisible(
+async function typeFirstVisible(
   targetPage: Page,
   frames: Frame[],
   selectors: string[],
@@ -306,10 +389,35 @@ async function pasteLastVisible(
 ) {
   for (const frame of frames) {
     for (const selector of selectors) {
+      const locator = frame.locator(selector).first();
+      if (!(await locator.isVisible({ timeout: 700 }).catch(() => false))) {
+        continue;
+      }
+      const focused = await locator.click({ timeout: 2000 }).then(() => true).catch(() => false);
+      if (!focused) continue;
+      await targetPage.keyboard.press("Control+A").catch(() => undefined);
+      await targetPage.keyboard.insertText(text).catch(() => undefined);
+      await targetPage.waitForTimeout(400);
+      const rendered = await frame.locator(".se-title-text").first().textContent().catch(() => "");
+      if ((rendered || "").includes(text)) return true;
+    }
+  }
+  return false;
+}
+
+async function pasteLastVisible(
+  targetPage: Page,
+  frames: Frame[],
+  selectors: string[],
+  text: string,
+  html?: string
+) {
+  for (const frame of frames) {
+    for (const selector of selectors) {
       const locators = await frame.locator(selector).all().catch(() => []);
 
       for (let index = locators.length - 1; index >= 0; index -= 1) {
-        if (await pasteIntoLocator(targetPage, locators[index], text).catch(() => false)) {
+        if (await pasteIntoLocator(targetPage, locators[index], text, html).catch(() => false)) {
           return true;
         }
       }
@@ -335,14 +443,13 @@ async function findLastVisibleLocator(frames: Frame[], selectors: string[]) {
   return null;
 }
 
-async function pasteAtCurrentCursor(targetPage: Page, text: string) {
+async function pasteAtCurrentCursor(targetPage: Page, text: string, html?: string) {
   if (!text.trim()) {
     return true;
   }
 
-  await copyToBrowserClipboard(targetPage, text);
+  await copyToBrowserClipboard(targetPage, text, html);
   await targetPage.keyboard.press("Control+V");
-  await targetPage.waitForTimeout(250);
   return true;
 }
 
@@ -740,7 +847,42 @@ async function selectNaverCategoryInPublishPanel(targetPage: Page, categoryName?
   return false;
 }
 
-async function tryFillWriter(targetPage: Page, title: string, body: string, imagePaths: string[] = []) {
+async function tryUploadVideo(targetPage: Page, videoPath: string) {
+  const file = path.resolve(videoPath);
+  if (!existsSync(file)) return false;
+  const selectors = [
+    "button[aria-label*='동영상']",
+    "button[title*='동영상']",
+    "button:has-text('동영상')",
+    "a:has-text('동영상')",
+    "[role='button']:has-text('동영상')",
+  ];
+  const scopes: Array<Page | Frame> = [targetPage, ...targetPage.frames()];
+  for (const scope of scopes) {
+    for (const selector of selectors) {
+      const button = scope.locator(selector).first();
+      if (!(await button.isVisible({ timeout: 700 }).catch(() => false))) continue;
+      const chooserPromise = targetPage.waitForEvent("filechooser", { timeout: 5000 }).catch(() => null);
+      await button.click().catch(() => undefined);
+      const chooser = await chooserPromise;
+      if (!chooser) continue;
+      const uploaded = await chooser.setFiles(file).then(() => true).catch(() => false);
+      if (!uploaded) continue;
+      await targetPage.waitForTimeout(2500);
+      await clickFirstVisible(targetPage, [
+        "button:has-text('등록')",
+        "button:has-text('확인')",
+        "button:has-text('첨부')",
+        "button:has-text('완료')",
+      ], 900).catch(() => false);
+      await targetPage.waitForTimeout(1500);
+      return true;
+    }
+  }
+  return false;
+}
+
+async function tryFillWriter(targetPage: Page, title: string, body: string, imagePaths: string[] = [], videoPath?: string) {
   await targetPage.waitForTimeout(3500);
   await tryClosePopups(targetPage);
 
@@ -763,28 +905,30 @@ async function tryFillWriter(targetPage: Page, title: string, body: string, imag
     "[contenteditable='true']"
   ];
 
-  const titleFilled = await pasteFirstVisible(targetPage, frames, titleSelectors, title);
+  const titleFilled = await typeFirstVisible(targetPage, frames, titleSelectors, title);
   let bodyFilled = false;
   let imagesUploaded = false;
+  let videoUploaded = false;
 
-  if (imagePaths.length) {
+  if (imagePaths.length || videoPath) {
     const bodyLocator = await findLastVisibleLocator(frames, bodySelectors);
 
     if (bodyLocator) {
       const [beforeImage, afterImage] = splitBodyForIssueSummaryImage(body);
-      bodyFilled = await pasteIntoLocator(targetPage, bodyLocator, beforeImage).catch(() => false);
+      bodyFilled = await pasteIntoLocator(targetPage, bodyLocator, beforeImage, renderNaverClipboardHtml(beforeImage)).catch(() => false);
+      videoUploaded = bodyFilled && videoPath ? await tryUploadVideo(targetPage, videoPath).catch(() => false) : false;
       imagesUploaded = bodyFilled ? await tryUploadImages(targetPage, imagePaths).catch(() => false) : false;
 
       if (bodyFilled && imagesUploaded) {
-        await pasteAtCurrentCursor(targetPage, afterImage).catch(() => false);
+        await pasteAtCurrentCursor(targetPage, afterImage, renderNaverClipboardHtml(afterImage)).catch(() => false);
       } else if (bodyFilled && !imagesUploaded) {
-        await pasteAtCurrentCursor(targetPage, afterImage).catch(() => false);
+        await pasteAtCurrentCursor(targetPage, afterImage, renderNaverClipboardHtml(afterImage)).catch(() => false);
       }
     }
   }
 
   if (!bodyFilled) {
-    bodyFilled = await pasteLastVisible(targetPage, frames, bodySelectors, body);
+    bodyFilled = await pasteLastVisible(targetPage, frames, bodySelectors, body, renderNaverClipboardHtml(body));
   }
 
   if (!bodyFilled) {
@@ -795,7 +939,8 @@ async function tryFillWriter(targetPage: Page, title: string, body: string, imag
 
   return {
     filled: titleFilled || bodyFilled,
-    imagesUploaded
+    imagesUploaded,
+    videoUploaded
   };
 }
 
@@ -883,7 +1028,8 @@ async function tryUploadImages(targetPage: Page, imagePaths: string[]) {
     return false;
   }
 
-  const directInputs = await targetPage.locator("input[type='file']").all().catch(() => []);
+  const scopes: Array<Page | Frame> = [targetPage, ...targetPage.frames()];
+  const directInputs = (await Promise.all(scopes.map((scope) => scope.locator("input[type='file']").all().catch(() => [])))).flat();
 
   for (const input of directInputs) {
     const uploaded = await input
@@ -1005,9 +1151,20 @@ async function clickNaverPublishConfirmButton(targetPage: Page) {
       console.error(`[naver] clicking publish confirm ${selector}`, box);
       const centerX = box.x + box.width / 2;
       const centerY = box.y + box.height / 2;
-      await locator.click({ timeout: 3000 }).catch(async (error) => {
+      await locator.click({ timeout: 3000, force: true }).catch(async (error) => {
         console.error("[naver] locator publish click failed", error);
       });
+      // Some SmartEditor builds ignore Playwright's synthetic click on the
+      // React confirm button. Trigger the native DOM click and pointer sequence
+      // before falling back to a measured real mouse click.
+      await locator.evaluate((element) => {
+        const node = element as HTMLElement;
+        for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) {
+          node.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, view: window }));
+        }
+        node.click();
+      }).catch(() => undefined);
+      await targetPage.waitForTimeout(300);
       // Naver SmartEditor can visually accept a locator click while its React
       // handler does not proceed to PostView. Follow with a real mouse click at
       // the measured button center, which matches a manual user click more closely.
@@ -1016,7 +1173,7 @@ async function clickNaverPublishConfirmButton(targetPage: Page) {
       await targetPage.mouse.down().catch(() => undefined);
       await targetPage.waitForTimeout(120);
       await targetPage.mouse.up().catch(() => undefined);
-      await targetPage.waitForTimeout(2500);
+      await targetPage.waitForTimeout(3500);
       return true;
     }
   }
@@ -1026,11 +1183,12 @@ async function clickNaverPublishConfirmButton(targetPage: Page) {
 
 async function clickNaverRightPanelConfirm(targetPage: Page) {
   const viewport = targetPage.viewportSize();
-  // Naver's 2026 publish panel places the final green 발행 button around
-  // x=1003..1113, y=535..575 in the 1280x900 layout. The old 1142/611
-  // coordinate lands outside the button and leaves the editor unpublished.
-  const x = viewport ? Math.min(viewport.width - 80, 1058) : 1058;
-  const y = viewport ? Math.min(viewport.height - 80, 555) : 555;
+  // The current Naver writer screenshot places the final green 발행 button
+  // near the lower-right of the publish panel (about x=1185, y=500 at 1422x900).
+  // Keep the coordinate relative to the viewport so a stale 1280px fallback
+  // does not click outside the visible button.
+  const x = viewport ? Math.min(viewport.width - 235, 1185) : 1185;
+  const y = viewport ? Math.min(viewport.height - 400, 500) : 500;
 
   await targetPage.mouse.click(x, y).catch(() => undefined);
   await targetPage.waitForTimeout(2500);
@@ -1128,6 +1286,7 @@ export async function openNaverWriter({
   title,
   body,
   imagePaths = [],
+  videoPath,
   categoryName = "AI뉴스로드",
   visibility = "PUBLIC",
   publish = false
@@ -1177,11 +1336,12 @@ export async function openNaverWriter({
   }
 
   await copyToBrowserClipboard(targetPage, combined);
-  const fillResult = await tryFillWriter(targetPage, title, body, imagePaths).catch(async () => {
+  const fillResult = await tryFillWriter(targetPage, title, body, imagePaths, videoPath).catch(async () => {
     await saveNaverDebugSnapshot(targetPage, "fill-error").catch(() => null);
     return {
       filled: false,
-      imagesUploaded: false
+      imagesUploaded: false,
+      videoUploaded: false
     };
   });
   let categoryFilled = false;
@@ -1222,6 +1382,7 @@ export async function openNaverWriter({
     filled: fillResult.filled,
     categoryFilled,
     imagesUploaded: fillResult.imagesUploaded,
+    videoUploaded: fillResult.videoUploaded,
     published,
     copied: true,
     loggedIn: true,
@@ -2125,6 +2286,33 @@ export async function insertTextIntoExistingNaverPost({ blogId, logNo, insertTex
   };
 }
 
+export async function replaceTextInExistingNaverPost({ blogId, logNo, replacements }: { blogId?: string; logNo: string; replacements: Array<{ from: string; to: string }> }) {
+  const targetPage = await getPage();
+  await targetPage.goto(postUpdateUrl(blogId, logNo), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(3500);
+  await tryClosePopups(targetPage);
+  if (isLoginUrl(targetPage.url())) return { ok: true, loggedIn: false, currentUrl: targetPage.url(), updated: false, published: false };
+  const editResult = await targetPage.evaluate((items) => {
+    const editor = (window as typeof window & { SmartEditor?: { getEditor?: (id: string) => unknown } }).SmartEditor?.getEditor?.("blogpc001") as any;
+    if (!editor?.getDocumentData || !editor.setDocumentData) return { ok: false, reason: "smart-editor-not-found" };
+    const data = editor.getDocumentData(); let changed = 0;
+    const replaceValue = (value: unknown): unknown => {
+      if (typeof value === "string") { let next = value; for (const item of items) if (item.from && next.includes(item.from)) { next = next.split(item.from).join(item.to); changed++; } return next; }
+      if (Array.isArray(value)) return value.map(replaceValue);
+      if (value && typeof value === "object") return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, replaceValue(v)]));
+      return value;
+    };
+    data.document.components = replaceValue(data.document?.components ?? []) as Array<Record<string, unknown>>;
+    editor.setDocumentData(data);
+    return { ok: true, changed, text: editor.getContentText?.() ?? "" };
+  }, replacements);
+  if (!editResult.ok || !editResult.changed) return { ok: true, loggedIn: true, currentUrl: targetPage.url(), updated: false, published: false, editResult };
+  const panel = await openNaverPublishPanel(targetPage).catch(() => false);
+  const publishedUrl = panel ? await confirmNaverPublishPanel(targetPage).catch(() => false) : false;
+  return { ok: true, loggedIn: true, currentUrl: typeof publishedUrl === "string" ? publishedUrl : targetPage.url(), updated: true, published: typeof publishedUrl === "string", editResult };
+}
+
 export async function addOpeningQuoteToCoupangDisclosureInExistingPost({ blogId, logNo }: { blogId?: string; logNo: string }) {
   const targetPage = await getPage();
   await targetPage.goto(postUpdateUrl(blogId, logNo), { waitUntil: "domcontentloaded" });
@@ -2490,9 +2678,17 @@ export async function makeExistingNaverPostReadableAndInterleaved({
       const chunk = paragraphs.slice(cursor, cursor + size);
       cursor += size;
 
-      for (const paragraph of chunk) {
+      for (const [paragraphIndex, paragraph] of chunk.entries()) {
         rebuiltComponents.push(makeTextComponent(paragraph));
-        rebuiltComponents.push(makeSpacerComponent(paragraph));
+        const visibleText = readText(paragraph).replace(/[\\s\\u200B]+/g, "").trim();
+        const nextParagraph = chunk[paragraphIndex + 1];
+        const nextText = nextParagraph ? readText(nextParagraph).replace(/[\\s\\u200B]+/g, "").trim() : "";
+        const compactInfoLine = /^(🛒|🛍️|💰)/.test(visibleText);
+        const nextCompactInfoLine = /^(🛒|🛍️|💰)/.test(nextText);
+        const needsParagraphSpacer = Boolean(nextParagraph) && !(compactInfoLine && nextCompactInfoLine);
+        if (needsParagraphSpacer || /^##/.test(visibleText)) {
+          rebuiltComponents.push(makeSpacerComponent(paragraph));
+        }
       }
       if (imageComponents[chunkIndex]) {
         rebuiltComponents.push(imageComponents[chunkIndex]);
@@ -2882,8 +3078,18 @@ export async function replaceExistingNaverPostContentWithImages({
     return { ok: true, loggedIn: false, currentUrl: targetPage.url(), updated: false, published: false };
   }
 
-  const [beforeImage, afterImage] = splitBodyForIssueSummaryImage(body);
-  const resetResult = await targetPage.evaluate(({ title, beforeImage }) => {
+  const beforeImage = body;
+  const afterImage = "";
+  const titleBase64 = Buffer.from(title, "utf8").toString("base64");
+  const bodyBase64 = Buffer.from(body, "utf8").toString("base64");
+  const resetResult = await targetPage.evaluate(({ titleBase64, bodyBase64 }) => {
+    const decodeUtf8 = (base64: string) => {
+      const binary = atob(base64);
+      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+      return new TextDecoder("utf-8").decode(bytes);
+    };
+    const title = decodeUtf8(titleBase64);
+    const beforeImage = decodeUtf8(bodyBase64);
     const win = window as typeof window & { SmartEditor?: { getEditor?: (id: string) => unknown } };
     const editor = win.SmartEditor?.getEditor?.("blogpc001") as
       | {
@@ -2924,7 +3130,7 @@ export async function replaceExistingNaverPostContentWithImages({
       componentCount: editor.getDocumentData().document?.components?.length ?? null,
       contentTextLength: editor.getContentText?.().length ?? null,
     };
-  }, { title, beforeImage }).catch((error) => ({ ok: false, reason: error instanceof Error ? error.message : String(error) }));
+  }, { titleBase64, bodyBase64 }).catch((error) => ({ ok: false, reason: error instanceof Error ? error.message : String(error) }));
 
   if (!resetResult.ok) {
     await saveNaverDebugSnapshot(targetPage, `replace-existing-reset-failed-${logNo}`).catch(() => null);
@@ -3165,6 +3371,500 @@ export async function inspectCurrentNaverWriter() {
     currentUrl: targetPage.url(),
     loggedIn: !isLoginUrl(targetPage.url()),
     ...summary,
+  };
+}
+
+
+function normalizeKeyword(value: string) {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function normalizeLimit(value: unknown, fallback: number, min: number, max: number) {
+  const parsed = typeof value === "number" && Number.isFinite(value) ? Math.floor(value) : fallback;
+  return Math.min(max, Math.max(min, parsed));
+}
+
+function extractNaverBlogId(rawUrl: string) {
+  try {
+    const parsed = new URL(rawUrl);
+    const host = parsed.hostname.toLowerCase();
+    if (host !== "blog.naver.com" && host !== "m.blog.naver.com") {
+      return null;
+    }
+
+    const queryBlogId = parsed.searchParams.get("blogId")?.trim();
+    if (queryBlogId && /^[A-Za-z0-9_-]{2,40}$/.test(queryBlogId)) {
+      return queryBlogId;
+    }
+
+    const firstPath = parsed.pathname.split("/").filter(Boolean)[0]?.trim() ?? "";
+    if (!firstPath || /^(PostView\.naver|PostList\.naver|section|blogpeople)$/i.test(firstPath)) {
+      return null;
+    }
+
+    return /^[A-Za-z0-9_-]{2,40}$/.test(firstPath) ? firstPath : null;
+  } catch {
+    return null;
+  }
+}
+
+function scoreNeighborCandidate(candidate: Omit<NaverNeighborCandidate, "score">, keywords: string[]) {
+  const haystack = `${candidate.blogId} ${candidate.title} ${candidate.snippet}`.toLowerCase();
+  let score = 40;
+
+  for (const keyword of keywords) {
+    const normalized = keyword.toLowerCase();
+    if (haystack.includes(normalized)) score += 20;
+    for (const token of normalized.split(/\s+/).filter(Boolean)) {
+      if (token.length >= 2 && haystack.includes(token)) score += 4;
+    }
+  }
+
+  if (/맛집|후기|리뷰|일상|육아|여행|요리|돈가스|돈카츠|블로그/.test(candidate.snippet)) score += 10;
+  if (/광고|협찬|체험단|대행|상위노출|카지노|성인/.test(candidate.snippet)) score -= 35;
+  if (candidate.blogId === "kknuhet") score -= 100;
+
+  return Math.max(0, Math.min(100, score));
+}
+
+function neighborLogPath() {
+  return path.join(process.cwd(), ".debug", "naver", "neighbor-requests.jsonl");
+}
+
+async function appendNeighborLog(entry: unknown) {
+  const outputPath = neighborLogPath();
+  await mkdir(path.dirname(outputPath), { recursive: true });
+  await appendFile(outputPath, `${JSON.stringify(entry)}\n`, "utf8");
+}
+
+function buildNeighborMessage(message: string) {
+  const trimmed = message.replace(/\s+/g, " ").trim();
+  if (!trimmed) {
+    return "안녕하세요. 맛집과 생활 후기 블로그를 운영하고 있습니다. 글 잘 보고 서로 소통하고 싶어 서로이웃 신청드립니다 :)";
+  }
+  return trimmed.slice(0, 500);
+}
+
+async function isNaverInvalidAddressPage(targetPage: Page) {
+  const text = await targetPage.locator("body").innerText({ timeout: 2000 }).catch(() => "");
+  return text.includes("페이지 주소를 확인해주세요") || text.includes("페이지는 사라졌거나");
+}
+
+async function openNaverNeighborRequestForm(targetPage: Page, blogId: string) {
+  const directRequestUrl = new URL("https://blog.naver.com/BuddyAddForm.naver");
+  directRequestUrl.searchParams.set("blogId", blogId);
+
+  await targetPage.goto(directRequestUrl.toString(), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(1200);
+
+  if (isLoginUrl(targetPage.url())) {
+    return { opened: false, reason: "login-required" };
+  }
+
+  if (!(await isNaverInvalidAddressPage(targetPage))) {
+    return { opened: true, reason: "direct" };
+  }
+
+  // Naver no longer opens BuddyAddForm directly for many blogs.
+  // Use the mobile blog profile and click the real 이웃추가 button instead.
+  await targetPage.goto(`https://m.blog.naver.com/${encodeURIComponent(blogId)}`, { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(1500);
+
+  const scopes: Array<Page | Frame> = [targetPage, ...targetPage.frames()];
+  const clicked = await clickFirstVisibleInScopes(targetPage, scopes, [
+    "button.add_buddy_btn__z6msh",
+    "button[class*='add_buddy']",
+    "button[data-click-area='ebc.add']",
+    "button:has-text('이웃추가')",
+    "a:has-text('이웃추가')",
+    "text=이웃추가"
+  ], 2500);
+
+  if (!clicked) {
+    return { opened: false, reason: "add-buddy-button-not-found" };
+  }
+
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  await targetPage.waitForTimeout(2000);
+
+  return { opened: true, reason: "mobile-add-button" };
+}
+
+async function ensureNaverLoggedInForBlog(targetPage: Page, blogId = "kknuhet") {
+  await targetPage.goto(writerUrl(blogId), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+
+  if (!isLoginUrl(targetPage.url())) {
+    return true;
+  }
+
+  const autoLoginAttempted = hasNaverCredentials();
+  const loggedIn = await tryAutoLoginNaver(targetPage);
+  if (!loggedIn) {
+    return false;
+  }
+
+  await targetPage.goto(writerUrl(blogId), { waitUntil: "domcontentloaded" });
+  await targetPage.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => undefined);
+  return !isLoginUrl(targetPage.url()) || autoLoginAttempted;
+}
+
+export async function collectNaverNeighborCandidates({
+  keywords,
+  limit = 30,
+  perKeywordLimit = 12,
+  excludeBlogIds = []
+}: CollectNaverNeighborCandidatesOptions) {
+  const normalizedKeywords = [...new Set(keywords.map(normalizeKeyword).filter(Boolean))].slice(0, 10);
+  const totalLimit = normalizeLimit(limit, 30, 1, 100);
+  const eachLimit = normalizeLimit(perKeywordLimit, 12, 1, 30);
+  const excluded = new Set(["kknuhet", ...excludeBlogIds.map((id) => id.trim()).filter(Boolean)]);
+
+  if (!normalizedKeywords.length) {
+    return { ok: false, error: "keywords are required", candidates: [] as NaverNeighborCandidate[] };
+  }
+
+  const targetPage = await getPage();
+  const byBlogId = new Map<string, NaverNeighborCandidate>();
+
+  for (const keyword of normalizedKeywords) {
+    const searchUrl = new URL("https://search.naver.com/search.naver");
+    searchUrl.searchParams.set("where", "blog");
+    searchUrl.searchParams.set("query", keyword);
+    searchUrl.searchParams.set("sm", "tab_opt");
+    searchUrl.searchParams.set("nso", "so:r,p:1m");
+
+    await targetPage.goto(searchUrl.toString(), { waitUntil: "domcontentloaded" });
+    await targetPage.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => undefined);
+    await targetPage.waitForTimeout(1200);
+
+    const rawItems = await targetPage.evaluate(() => {
+      const anchors = [...document.querySelectorAll<HTMLAnchorElement>("a[href*='blog.naver.com'], a[href*='m.blog.naver.com']")];
+      return anchors.slice(0, 120).map((anchor) => {
+        let container: Element | null = anchor;
+        for (let i = 0; i < 3 && container?.parentElement; i += 1) {
+          container = container.parentElement;
+        }
+        const text = (container?.textContent || anchor.textContent || "").replace(/\s+/g, " ").trim();
+        const title = (anchor.textContent || "").replace(/\s+/g, " ").trim();
+        return {
+          href: anchor.href,
+          title: title.slice(0, 120),
+          snippet: text.slice(0, 500)
+        };
+      });
+    });
+
+    let addedForKeyword = 0;
+    for (const item of rawItems) {
+      const blogId = extractNaverBlogId(item.href);
+      if (!blogId || excluded.has(blogId) || byBlogId.has(blogId)) continue;
+
+      const blogUrl = `https://blog.naver.com/${blogId}`;
+      const candidateWithoutScore = {
+        blogId,
+        blogUrl,
+        sourceUrl: item.href,
+        keyword,
+        title: item.title || blogId,
+        snippet: item.snippet || item.title || blogId
+      };
+      const candidate = {
+        ...candidateWithoutScore,
+        score: scoreNeighborCandidate(candidateWithoutScore, normalizedKeywords)
+      } satisfies NaverNeighborCandidate;
+
+      if (candidate.score < 20) continue;
+      byBlogId.set(blogId, candidate);
+      addedForKeyword += 1;
+      if (addedForKeyword >= eachLimit || byBlogId.size >= totalLimit) break;
+    }
+
+    if (byBlogId.size >= totalLimit) break;
+  }
+
+  const candidates = [...byBlogId.values()].sort((a, b) => b.score - a.score).slice(0, totalLimit);
+  const outputPath = path.join(process.cwd(), ".debug", "naver", `neighbor-candidates-${Date.now()}.json`);
+  await mkdir(path.dirname(outputPath), { recursive: true });
+  await writeFile(outputPath, JSON.stringify({ keywords: normalizedKeywords, candidates }, null, 2), "utf8");
+
+  return {
+    ok: true,
+    currentUrl: targetPage.url(),
+    candidateCount: candidates.length,
+    candidateFile: outputPath,
+    candidates
+  };
+}
+
+async function clickMutualNeighborOption(targetPage: Page) {
+  const scopes: Array<Page | Frame> = [targetPage, ...targetPage.frames()];
+  const selectors = [
+    "label:has-text('서로이웃')",
+    "text=서로이웃",
+    "input[value*='both']",
+    "input[value*='mutual']"
+  ];
+  return clickFirstVisibleInScopes(targetPage, scopes, selectors, 700);
+}
+
+async function fillNeighborRequestMessage(targetPage: Page, message: string) {
+  const scopes: Array<Page | Frame> = [targetPage, ...targetPage.frames()];
+  const selectors = [
+    "textarea",
+    "textarea[name*='message']",
+    "textarea[name*='comment']",
+    "textarea[class*='text']",
+    "textarea[class*='message']",
+    "[contenteditable='true']",
+    "input[type='text']"
+  ];
+
+  for (const scope of scopes) {
+    for (const selector of selectors) {
+      const locator = scope.locator(selector).first();
+      if (await pasteIntoLocator(targetPage, locator, message).catch(() => false)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+async function submitNeighborRequest(targetPage: Page) {
+  const scopes: Array<Page | Frame> = [targetPage, ...targetPage.frames()];
+  return clickFirstVisibleInScopes(targetPage, scopes, [
+    "button:has-text('신청')",
+    "a:has-text('신청')",
+    "button:has-text('확인')",
+    "a:has-text('확인')",
+    "button:has-text('보내기')",
+    "a:has-text('보내기')"
+  ], 800);
+}
+
+async function readNeighborRequestPageText(targetPage: Page) {
+  const texts = await Promise.all(
+    [targetPage, ...targetPage.frames()].map((scope) =>
+      scope.locator("body").first().innerText({ timeout: 700 }).catch(() => "")
+    )
+  );
+
+  return texts.join("\n").replace(/\s+/g, " ").trim();
+}
+
+async function detectNeighborRequestOutcome(targetPage: Page, messageFilled: boolean, submitted: boolean) {
+  if (isLoginUrl(targetPage.url())) {
+    return {
+      ok: false,
+      status: "login-required" as const,
+      reason: "신청 중 로그인 화면으로 이동했습니다. 실제 신청 여부를 확인하지 못했습니다."
+    };
+  }
+
+  if (!messageFilled || !submitted) {
+    return {
+      ok: false,
+      status: "failed" as const,
+      reason: `신청 폼 처리 실패: messageFilled=${messageFilled}; submitted=${submitted}`
+    };
+  }
+
+  const text = await readNeighborRequestPageText(targetPage);
+  const lowerUrl = targetPage.url().toLowerCase();
+
+  const successPatterns = [
+    /서로이웃\s*신청(?:이)?\s*(?:완료|되었습니다|됐습니다|접수)/,
+    /이웃\s*신청(?:이)?\s*(?:완료|되었습니다|됐습니다|접수)/,
+    /신청(?:이)?\s*(?:완료|되었습니다|됐습니다|접수)/,
+    /신청을\s*보냈습니다/,
+    /신청\s*메시지(?:를)?\s*보냈습니다/
+  ];
+  const alreadyPatterns = [
+    /이미\s*(?:서로)?이웃/,
+    /이미\s*신청/,
+    /신청\s*중인\s*상대/,
+    /신청\s*대기/,
+    /이미\s*추가/,
+    /서로이웃입니다/
+  ];
+  const blockedPatterns = [
+    /하루\s*(?:신청|이웃).*제한/,
+    /제한\s*횟수/,
+    /잠시\s*후\s*다시/,
+    /자동\s*입력\s*방지/,
+    /보안\s*문자/,
+    /captcha/i,
+    /캡차/,
+    /비정상적인\s*요청/,
+    /서비스\s*이용이\s*제한/,
+    /신청할\s*수\s*없/,
+    /받지\s*않는\s*상대/,
+    /차단/,
+    /오류가\s*발생/
+  ];
+
+  if (successPatterns.some((pattern) => pattern.test(text)) || /buddy.*(?:complete|success)/i.test(lowerUrl)) {
+    return { ok: true, status: "sent" as const, reason: "네이버 화면에서 신청 완료 문구를 확인했습니다." };
+  }
+
+  if (alreadyPatterns.some((pattern) => pattern.test(text))) {
+    return { ok: true, status: "skipped" as const, reason: "이미 이웃/신청 상태라 추가 발송하지 않았습니다." };
+  }
+
+  if (blockedPatterns.some((pattern) => pattern.test(text))) {
+    return { ok: false, status: "failed" as const, reason: "네이버 제한/보안/불가 안내가 감지되어 발송 성공으로 처리하지 않았습니다." };
+  }
+
+  return {
+    ok: false,
+    status: "failed" as const,
+    reason: "신청 버튼은 눌렀지만 완료 문구를 확인하지 못했습니다. 실제 발송 여부 확인이 필요합니다."
+  };
+}
+
+export async function sendNaverNeighborRequests({
+  candidates,
+  message,
+  dryRun = true,
+  dailyLimit = 10,
+  delayRangeMs = [45000, 90000],
+  confirmToken
+}: SendNaverNeighborRequestsOptions) {
+  const normalizedLimit = normalizeLimit(dailyLimit, 10, 1, 20);
+  const uniqueCandidates = [...new Map(candidates
+    .map((candidate) => candidate.blogId.trim())
+    .filter((blogId) => /^[A-Za-z0-9_-]{2,40}$/.test(blogId))
+    .map((blogId) => [blogId, candidates.find((candidate) => candidate.blogId.trim() === blogId)!]))
+    .values()].slice(0, normalizedLimit);
+  const requestMessage = buildNeighborMessage(message);
+  const results: NaverNeighborRequestResult[] = [];
+
+  if (!uniqueCandidates.length) {
+    return { ok: false, error: "approved candidates are required", dryRun, results };
+  }
+
+  if (!dryRun && confirmToken !== "SEND_APPROVED_NAVER_NEIGHBORS") {
+    return {
+      ok: false,
+      error: "confirmToken must be SEND_APPROVED_NAVER_NEIGHBORS when dryRun is false",
+      dryRun,
+      plannedCount: uniqueCandidates.length,
+      results: uniqueCandidates.map((candidate) => ({
+        blogId: candidate.blogId,
+        blogUrl: candidate.blogUrl ?? `https://blog.naver.com/${candidate.blogId}`,
+        ok: true,
+        status: "planned" as const,
+        reason: "missing-confirm-token"
+      }))
+    };
+  }
+
+  if (dryRun) {
+    for (const candidate of uniqueCandidates) {
+      const result = {
+        blogId: candidate.blogId,
+        blogUrl: candidate.blogUrl ?? `https://blog.naver.com/${candidate.blogId}`,
+        ok: true,
+        status: "planned" as const,
+        reason: "dry-run"
+      };
+      results.push(result);
+      await appendNeighborLog({ at: new Date().toISOString(), action: "planned", candidate, message: requestMessage });
+    }
+
+    return { ok: true, dryRun, plannedCount: results.length, logFile: neighborLogPath(), results };
+  }
+
+  const targetPage = await getPage();
+  const loggedIn = await ensureNaverLoggedInForBlog(targetPage);
+  if (!loggedIn) {
+    return {
+      ok: true,
+      dryRun,
+      loggedIn: false,
+      manualLoginRequired: true,
+      currentUrl: targetPage.url(),
+      results: uniqueCandidates.map((candidate) => ({
+        blogId: candidate.blogId,
+        blogUrl: candidate.blogUrl ?? `https://blog.naver.com/${candidate.blogId}`,
+        ok: false,
+        status: "login-required" as const,
+        reason: "naver-login-required",
+        currentUrl: targetPage.url()
+      }))
+    };
+  }
+
+  const [minDelay, maxDelay] = delayRangeMs;
+  const safeMinDelay = normalizeLimit(minDelay, 45000, 15000, 300000);
+  const safeMaxDelay = Math.max(safeMinDelay, normalizeLimit(maxDelay, 90000, safeMinDelay, 600000));
+
+  for (const candidate of uniqueCandidates) {
+    const blogId = candidate.blogId;
+    const blogUrl = candidate.blogUrl ?? `https://blog.naver.com/${blogId}`;
+    try {
+      const openedForm = await openNaverNeighborRequestForm(targetPage, blogId);
+      await tryClosePopups(targetPage);
+
+      if (!openedForm.opened || isLoginUrl(targetPage.url())) {
+        const status = openedForm.reason === "login-required" || isLoginUrl(targetPage.url()) ? "login-required" as const : "failed" as const;
+        const result = { blogId, blogUrl, ok: false, status, reason: openedForm.reason, currentUrl: targetPage.url() };
+        results.push(result);
+        await appendNeighborLog({ at: new Date().toISOString(), action: status, candidate, currentUrl: targetPage.url(), reason: openedForm.reason });
+        await saveNaverDebugSnapshot(targetPage, `neighbor-request-open-failed-${blogId}`).catch(() => null);
+        await dumpVisibleControls(targetPage, `neighbor-request-open-failed-${blogId}`).catch(() => null);
+        break;
+      }
+
+      const mutualOptionClicked = await clickMutualNeighborOption(targetPage).catch(() => false);
+      const messageFilled = await fillNeighborRequestMessage(targetPage, requestMessage);
+      const submitted = await submitNeighborRequest(targetPage);
+      await targetPage.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => undefined);
+      await targetPage.waitForTimeout(1500);
+
+      const outcome = await detectNeighborRequestOutcome(targetPage, messageFilled, submitted);
+      const result = {
+        blogId,
+        blogUrl,
+        ok: outcome.ok,
+        status: outcome.status,
+        reason: `${outcome.reason} mutualOptionClicked=${mutualOptionClicked}; messageFilled=${messageFilled}; submitted=${submitted}`,
+        currentUrl: targetPage.url()
+      };
+      results.push(result);
+      await appendNeighborLog({ at: new Date().toISOString(), action: result.status, candidate, message: requestMessage, currentUrl: targetPage.url(), reason: result.reason });
+
+      if (!result.ok) {
+        await saveNaverDebugSnapshot(targetPage, `neighbor-request-unverified-${blogId}`).catch(() => null);
+        await dumpVisibleControls(targetPage, `neighbor-request-unverified-${blogId}`).catch(() => null);
+        break;
+      }
+
+      if (results.length < uniqueCandidates.length) {
+        const delay = safeMinDelay + Math.floor(Math.random() * (safeMaxDelay - safeMinDelay + 1));
+        await targetPage.waitForTimeout(delay);
+      }
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      const result = { blogId, blogUrl, ok: false, status: "failed" as const, reason, currentUrl: targetPage.url() };
+      results.push(result);
+      await appendNeighborLog({ at: new Date().toISOString(), action: "failed", candidate, reason, currentUrl: targetPage.url() });
+      await saveNaverDebugSnapshot(targetPage, `neighbor-request-error-${blogId}`).catch(() => null);
+      break;
+    }
+  }
+
+  return {
+    ok: results.every((result) => result.ok),
+    dryRun,
+    loggedIn: true,
+    dailyLimit: normalizedLimit,
+    logFile: neighborLogPath(),
+    results
   };
 }
 

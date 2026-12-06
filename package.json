@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "instagram:login": "node scripts/instagram/setup-session.mjs",
-    "instagram:publish": "node scripts/instagram/publish-feed.mjs"
+    "instagram:publish": "node scripts/instagram/publish-feed.mjs",
+    "blogger:seo": "node scripts/maintain-blogger-seo.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -20,7 +21,8 @@
     "next": "latest",
     "playwright": "^1.60.0",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@types/node": "latest",
