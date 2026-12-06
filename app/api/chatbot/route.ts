@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 
 const MODEL = process.env.OLLAMA_MODEL || "blog-publisher";
 const OLLAMA_BASE_URL = (process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434").replace(/\/$/, "");
+const SOURCE_ROOT = process.env.BLOG_WORKSPACE_ROOT?.trim() || process.cwd();
 
 const documentationFiles = [
   "BLOG_WRITING_GUIDE.md",
@@ -37,7 +38,7 @@ type ChatRequest = {
 
 async function readSource(relativePath: string, maxLength = 4500) {
   try {
-    const content = await readFile(path.join(process.cwd(), relativePath), "utf8");
+    const content = await readFile(path.join(SOURCE_ROOT, relativePath), "utf8");
     return `\n--- SOURCE: ${relativePath} ---\n${content.slice(0, maxLength)}`;
   } catch {
     return `\n--- SOURCE UNAVAILABLE: ${relativePath} ---`;
@@ -46,7 +47,7 @@ async function readSource(relativePath: string, maxLength = 4500) {
 
 async function readRelevantCode(relativePath: string) {
   try {
-    const content = await readFile(path.join(process.cwd(), relativePath), "utf8");
+    const content = await readFile(path.join(SOURCE_ROOT, relativePath), "utf8");
     if (!relativePath.endsWith("naver-browser.ts")) {
       return `\n--- SOURCE: ${relativePath} ---\n${content.slice(0, 8000)}`;
     }
