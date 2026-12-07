@@ -1,0 +1,22 @@
+import { readFile, writeFile } from 'node:fs/promises';
+const BLOG_ID='1998720908140516209';
+const BLOGGER_API=`https://www.googleapis.com/blogger/v3/blogs/${BLOG_ID}/posts`;
+const env=Object.fromEntries((await readFile('.env','utf8')).split(/\r?\n/).map(l=>l.match(/^\s*([^#=]+)=(.*)$/)).filter(Boolean).map(m=>[m[1].trim(), m[2].trim().replace(/^['"]|['"]$/g,'')]));
+async function token(){if(env.BLOGGER_ACCESS_TOKEN) return env.BLOGGER_ACCESS_TOKEN; const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:env.BLOGGER_CLIENT_ID||'',client_secret:env.BLOGGER_CLIENT_SECRET||'',refresh_token:env.BLOGGER_REFRESH_TOKEN||'',grant_type:'refresh_token'})}); if(!r.ok) throw new Error('OAuth failed '+r.status); return (await r.json()).access_token;}
+const accessToken=await token();
+const extracted=JSON.parse(await readFile('blogger-migration/extracted-222248225314.json','utf8'));
+let body=await readFile('blogger-migration/body-222248225314.html','utf8');
+for (const img of extracted.images) body=body.replace('src=""', `src="${img.bloggerSrc}"`);
+await writeFile('blogger-migration/body-222248225314-fixed.html', body);
+const list=await fetch(`${BLOGGER_API}?fetchBodies=false&maxResults=10`,{headers:{Authorization:`Bearer ${accessToken}`,Accept:'application/json'}}).then(r=>r.json());
+const post=(list.items||[]).find(p=>p.url==='https://hunystyload.blogspot.com/2026/06/yeongatsu-seongnam-city-hall-review.html' || p.title.includes('Yeongatsu Seongnam'));
+if(!post) throw new Error('Published post not found');
+const title='Yeongatsu Seongnam City Hall Review: Japanese Tonkatsu, Cheese Cutlet and Udon';
+const labels=['Seongnam Restaurants','Tonkatsu','Korean Restaurant Review','Japanese Food Korea','Udon','Yeongatsu'];
+const upd=await fetch(`${BLOGGER_API}/${post.id}`,{method:'PUT',headers:{Authorization:`Bearer ${accessToken}`,Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify({kind:'blogger#post',id:post.id,blog:{id:BLOG_ID},title,content:body,labels})});
+const text=await upd.text();
+if(!upd.ok) throw new Error(`Update failed ${upd.status}: ${text.slice(0,300)}`);
+const updated=JSON.parse(text);
+const v=await fetch(updated.url,{headers:{'User-Agent':'Mozilla/5.0'}});
+const html=await v.text();
+console.log(JSON.stringify({postId:updated.id,url:updated.url,status:v.status,hasTitle:html.includes('Yeongatsu'),hasImages:html.includes('KakaoTalk_20210218_182918214_20')||html.includes('blogger.googleusercontent.com'),imageCount:(body.match(/<img /g)||[]).length},null,2));

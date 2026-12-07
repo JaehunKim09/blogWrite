@@ -42,10 +42,10 @@
 - 선택적인 관심 분야와 제외할 주제를 입력받습니다.
 - 한국 시간 기준 날짜로 이슈를 선정합니다.
 - OpenAI 웹 검색으로 다음 날에도 검색 수요가 이어질 가능성이 있는 국내 이슈를 선택합니다.
-- 네이버와 티스토리 형식에 맞춘 서로 다른 초안을 생성합니다.
+- 검색 의도, 클릭 이유, 다음 날 후속 수요와 사실 안전성을 점수화해 네이버용 초안을 생성합니다.
 - 생성된 Markdown은 `generated-posts/issues/<날짜>/`에 저장합니다.
-- 세로형 AI 이슈 인포그래픽은 `public/generated/issues/`에 저장합니다.
-- 복사, 미리보기, 네이버·티스토리 글쓰기 화면 열기를 지원합니다.
+- 검색형 세로 요약 포스터는 `public/generated/issues/`에 저장합니다.
+- 복사, 미리보기와 네이버 글쓰기 화면 열기를 지원합니다.
 
 ### 네이버 블로그 자동화
 
@@ -77,7 +77,7 @@
 - 앱을 불러오면 클라이언트가 `/api/scheduler/start`를 호출합니다.
 - `AUTO_ISSUE_ENABLED=true`이고 `AUTO_ISSUE_TIME`이 올바른 `HH:mm` 형식일 때만 실행됩니다.
 - 30초마다 확인하며 한국 날짜 기준 하루에 최대 한 번 실행됩니다.
-- 이슈 글과 선택적 이미지를 생성하고 네이버·티스토리 글쓰기 화면을 열 수 있습니다.
+- 이슈 글과 선택적 이미지를 생성하고 네이버 글쓰기 화면을 열 수 있습니다.
 - 상태는 `.auto-issue-scheduler/state.json`에 저장합니다.
 - `AUTO_ISSUE_PUBLISH_ENABLED=true`가 아니면 자동 게시하지 않습니다.
 
@@ -106,7 +106,7 @@ app/
   api/
     generate/route.ts             맛집 및 일반 초안 생성
     issues/generate/route.ts       최신 이슈 선정과 초안 생성
-    issues/image/route.ts          OpenAI 이미지 생성 및 PNG 저장
+    issues/image/route.ts          검색형 요약 포스터 생성 및 PNG 저장
     naver/                         네이버 로그인·상태·글쓰기 API
     tistory/                       티스토리 로그인·글쓰기 API
     scheduler/start/route.ts       스케줄러 시작 및 상태 반환
@@ -118,6 +118,8 @@ lib/
   naver-browser.ts                 네이버 Playwright 자동화
   tistory-browser.ts               티스토리 Playwright 자동화
 docs/                              프로젝트 문서
+blogger-migration/                 네이버 글의 Blogger 이전 도구
+scripts/instagram/                 Instagram 로그인·피드 게시 도구
 skills/blog-research-writer/       블로그 작성 스킬과 참고 자료
 generated-posts/                   생성된 이슈 Markdown 출력
 public/generated/                  생성된 공개 이미지 출력
@@ -128,10 +130,11 @@ public/generated/                  생성된 공개 이미지 출력
 다음 경로는 `.gitignore`로 제외됩니다.
 
 - `node_modules/`: npm 의존성
-- `.next/`, `out/`: Next.js 빌드 결과
+- `.next/`, `.next-*/`, `out/`: Next.js 빌드 결과
 - `.env`, `.env*.local`: 로컬 비밀 값과 환경 설정
-- `.naver-browser/`, `.tistory-browser/`, `.coupang-partners-browser/`: 브라우저 프로필과 로그인 세션
+- `.naver-browser*/`, `.tistory-browser/`, `.coupang-partners-browser/`, `.auth/`: 브라우저 프로필과 로그인 세션
 - `.auto-issue-scheduler/`: 스케줄러 상태
+- `.debug/`, `blogger-migration-state.json`: 디버그 출력과 로컬 이전 상태
 - `generated-posts/`: 생성된 이슈 글 보관소
 - `public/generated/`: 생성된 이미지
 - `*.log`, `*.tsbuildinfo`: 로그와 TypeScript 빌드 메타데이터
@@ -252,19 +255,17 @@ COUPANG_PARTNERS_LOGIN_PASSWORD=...
 ```env
 AUTO_ISSUE_ENABLED=false
 AUTO_ISSUE_TIME=09:00
-AUTO_ISSUE_TARGETS=naver
 AUTO_ISSUE_IMAGE_ENABLED=true
 AUTO_ISSUE_PUBLISH_ENABLED=false
 AUTO_ISSUE_FOCUS=
 AUTO_ISSUE_AVOID=정치적 갈등, 사건·사고의 자극적인 내용, 확인되지 않은 루머
 AUTO_ISSUE_BASE_URL=http://localhost:3000
 AUTO_NAVER_BLOG_ID=...
-AUTO_TISTORY_BLOG_NAME=...
 ```
 
 - 스케줄러가 로컬 API를 호출하려면 서버가 실행 중이어야 합니다.
 - `AUTO_ISSUE_BASE_URL`의 기본값은 `http://localhost:3000`입니다.
-- `AUTO_ISSUE_TARGETS`의 기본값은 `naver`입니다.
+- 현재 스케줄러 대상은 네이버로 고정되어 있습니다.
 - 이미지를 생성하지 않으려면 `AUTO_ISSUE_IMAGE_ENABLED=false`로 설정합니다.
 - 의도적으로 자동 게시할 때만 `AUTO_ISSUE_PUBLISH_ENABLED=true`로 설정합니다.
 
@@ -293,9 +294,11 @@ npm run db:generate  # Prisma Client 생성
 npm run db:migrate   # SQLite 스키마 마이그레이션
 npm run db:studio    # DB 관리 화면 실행
 npm run db:check     # DB 연결과 테이블 조회 확인
+npm run instagram:login    # Instagram 로그인 세션 저장
+npm run instagram:publish  # Instagram 피드 게시 도구 실행
 ```
 
-현재 설치된 `next@16.2.6`에서는 `next lint`가 유효한 하위 명령으로 처리되지 않아 `npm run lint`가 실패합니다. 린트 검증을 사용하려면 `package.json`의 스크립트 수정이 필요합니다.
+`npm run lint`는 Next.js Core Web Vitals 규칙을 포함한 ESLint 검사를 실행합니다.
 
 테스트 스크립트와 테스트 프레임워크 설정은 아직 없습니다.
 
@@ -311,11 +314,13 @@ npm run db:check     # DB 연결과 테이블 조회 확인
 ## API 경로 요약
 
 - `POST /api/generate`: 맛집 및 일반 한국어 초안 생성
-- `POST /api/issues/generate`: 이슈 선정, 플랫폼별 초안 생성 및 Markdown 저장
-- `POST /api/issues/image`: AI 이미지 생성 및 저장
+- `POST /api/issues/generate`: 후보 이슈 점수화, 네이버 초안 생성 및 Markdown 저장
+- `POST /api/issues/image`: 검색형 요약 포스터 생성 및 저장
 - `POST /api/naver/login`: 네이버 로그인 브라우저 열기
 - `POST /api/naver/status`: 네이버 로그인 상태 확인
 - `POST /api/naver/write`: 네이버 글쓰기 화면 열기 및 입력
+- `POST /api/naver/inspect-post`: 기존 글 구조 검사(유지보수 플래그 필요)
+- `POST /api/naver/rebalance-post`: 기존 글 수정·재배치(유지보수 플래그 필요)
 - `POST /api/tistory/login`: 티스토리 로그인 브라우저 열기
 - `POST /api/tistory/write`: 티스토리 글쓰기 화면 열기 및 입력
 - `GET`, `POST /api/scheduler/start`: 자동 이슈 스케줄러 시작 및 상태 조회
@@ -327,6 +332,7 @@ npm run db:check     # DB 연결과 테이블 조회 확인
 - `publish: true` 요청에서만 게시를 시도하며, 스케줄러는 `AUTO_ISSUE_PUBLISH_ENABLED=true`일 때만 이를 전달합니다.
 - 실제 인증 정보는 커밋하지 말고 Git에서 제외되는 로컬 환경 파일에 저장합니다.
 - 생성된 글과 이미지는 로컬 출력이며 Git에서 제외됩니다.
+- 기존 글 유지보수 API는 기본 비활성화이며, 로컬에서 필요한 동안만 `NAVER_MAINTENANCE_API_ENABLED=true`로 설정합니다.
 
 ## 검증 상태
 

@@ -1,0 +1,6 @@
+{
+  "imagePaths": [
+    "public/generated/issues/example.png"
+  ],
+  "caption": "테스트 피드 업로드 드라이런입니다.\n\n이 JSON을 실제 블로그 글 요약 캡션과 대표 이미지 경로로 바꿔서 사용하세요.\n\n#테스트 #블로그자동화 #인스타그램자동화"
+}

@@ -4,6 +4,6 @@ import { openNaverLogin } from "../../../../lib/naver-browser";
 export const runtime = "nodejs";
 
 export async function POST() {
-  await openNaverLogin();
-  return NextResponse.json({ ok: true });
+  const result = await openNaverLogin();
+  return NextResponse.json(result);
 }

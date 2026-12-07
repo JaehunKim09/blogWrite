@@ -11,9 +11,6 @@ type IssueResult = {
   selectedIssue: string;
   naverTitle: string;
   naverPost: string;
-  tistoryTitle: string;
-  tistoryPost: string;
-  bloggerLabels: string[];
 };
 
 type IssueImageResult = {
@@ -55,7 +52,7 @@ export function getSchedulerStatus(message = "ready") {
     message,
     enabled: isEnabled(),
     time: process.env.AUTO_ISSUE_TIME || "",
-    targets: getTargets(),
+    targets: ["naver"],
     running: globalScheduler.__autoIssueScheduler?.running ?? false
   };
 }
@@ -114,12 +111,8 @@ async function runAutoIssueJob() {
   }
 
   console.log(`[auto-issue-scheduler] generated issue: ${generated.selectedIssue}`);
-  const targets = getTargets();
   const imagePaths = await generateIssueImage(baseUrl, generated);
-
-  if (targets.includes("naver")) {
-    await openNaverDraft(baseUrl, generated, imagePaths);
-  }
+  await openNaverDraft(baseUrl, generated, imagePaths);
 }
 
 async function generateIssueImage(baseUrl: string, generated: IssueResult) {
@@ -172,38 +165,12 @@ async function openNaverDraft(baseUrl: string, generated: IssueResult, imagePath
   console.log(`[auto-issue-scheduler] naver ${publish ? "publish" : "write"} status=${response.status}`);
 }
 
-async function openTistoryDraft(baseUrl: string, generated: IssueResult, imagePaths: string[]) {
-  const publish = shouldAutoPublish();
-  const response = await fetch(`${baseUrl}/api/tistory/write`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      blogName: process.env.AUTO_TISTORY_BLOG_NAME || process.env.TISTORY_BLOG_NAME || "hoonistyload",
-      title: generated.tistoryTitle,
-      body: generated.tistoryPost,
-      tags: extractHashtags(generated.tistoryPost),
-      imagePaths,
-      categoryName: "AI뉴스로드",
-      publish
-    })
-  });
-  console.log(`[auto-issue-scheduler] tistory ${publish ? "publish" : "write"} status=${response.status}`);
-}
-
 function isEnabled() {
   return process.env.AUTO_ISSUE_ENABLED === "true";
 }
 
 function shouldAutoPublish() {
   return process.env.AUTO_ISSUE_PUBLISH_ENABLED === "true";
-}
-
-function getTargets() {
-  const raw = process.env.AUTO_ISSUE_TARGETS || "naver";
-  return raw
-    .split(",")
-    .map((target) => target.trim().toLowerCase())
-    .filter((target): target is "naver" => target === "naver");
 }
 
 function parseScheduledTime(value?: string) {
@@ -248,9 +215,4 @@ function hasRunToday(dateKey: string) {
 function markRunToday(dateKey: string) {
   mkdirSync(path.dirname(statePath), { recursive: true });
   writeFileSync(statePath, JSON.stringify({ lastRunDate: dateKey }, null, 2));
-}
-
-function extractHashtags(text: string) {
-  const matches = text.match(/#[^\s#]+/g) ?? [];
-  return matches.map((tag) => tag.replace(/^#/, "")).filter(Boolean);
 }

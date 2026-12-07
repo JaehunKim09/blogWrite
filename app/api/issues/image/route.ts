@@ -62,17 +62,17 @@ function buildPoster({ issue, title, article }: PosterInput) {
   const points = extractKeyPoints(article, issue, title);
   const dateLabel = getKstDateLabel();
   const accent = pickAccent(issue + " " + title + " " + article);
-  const headline = trimText(title || issue, 40);
-  const summary = trimText(issue || title, 88);
-  const cards = buildCards(points);
+  const headline = trimText(title || issue, 28);
+  const summary = trimText(buildSearchHook(issue, title, points), 46);
+  const chips = buildKeywordChips(issue, title, points);
 
   return {
     headline,
     summary,
     dateLabel,
     accent,
-    cards,
-    footer: points[points.length - 1] || "핵심만 빠르게 읽는 이슈 요약"
+    chips,
+    footer: "핵심만 빠르게 정리"
   };
 }
 
@@ -105,16 +105,8 @@ async function renderPosterToPng(poster: ReturnType<typeof buildPoster>) {
 }
 
 function buildPosterHtml(poster: ReturnType<typeof buildPoster>) {
-  const cardsHtml = poster.cards
-    .map(
-      (card, index) => `
-        <article class="card card-${index + 1}">
-          <div class="card-kicker">${escapeHtml(card.kicker)}</div>
-          <h2>${escapeHtml(card.title)}</h2>
-          ${card.lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("")}
-        </article>
-      `
-    )
+  const chipsHtml = poster.chips
+    .map((chip) => `<span>${escapeHtml(chip)}</span>`)
     .join("");
 
   return `<!doctype html>
@@ -124,302 +116,206 @@ function buildPosterHtml(poster: ReturnType<typeof buildPoster>) {
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <style>
         :root {
-          --bg: #08111f;
-          --panel: rgba(10, 18, 34, 0.84);
-          --panel-strong: rgba(14, 25, 48, 0.94);
-          --text: #f5f7fb;
-          --muted: rgba(245, 247, 251, 0.72);
-          --line: rgba(255, 255, 255, 0.1);
+          --bg: #050816;
+          --text: #f8fafc;
+          --muted: rgba(248, 250, 252, 0.74);
           --accent: ${poster.accent};
         }
 
-        * {
-          box-sizing: border-box;
-        }
-
-        html,
-        body {
+        * { box-sizing: border-box; }
+        html, body {
           width: 1024px;
           height: 1536px;
           margin: 0;
           overflow: hidden;
-          background:
-            radial-gradient(circle at 15% 15%, rgba(96, 165, 250, 0.28), transparent 28%),
-            radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.24), transparent 24%),
-            radial-gradient(circle at 50% 100%, rgba(34, 197, 94, 0.14), transparent 26%),
-            linear-gradient(160deg, #040814 0%, #09111f 40%, #040814 100%);
-          font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
           color: var(--text);
+          font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+          background:
+            radial-gradient(circle at 20% 18%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 30%),
+            radial-gradient(circle at 82% 10%, rgba(56, 189, 248, 0.30), transparent 26%),
+            radial-gradient(circle at 50% 95%, rgba(15, 23, 42, 0.92), transparent 34%),
+            linear-gradient(145deg, #020617 0%, #0f172a 48%, #111827 100%);
         }
 
-        body {
-          position: relative;
-        }
-
-        .noise {
+        body::before {
+          content: "";
           position: absolute;
           inset: 0;
-          background-image:
-            linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-          background-size: 42px 42px;
-          mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 95%);
-          opacity: 0.3;
-          pointer-events: none;
-        }
-
-        .glow {
-          position: absolute;
-          border-radius: 999px;
-          filter: blur(24px);
-          opacity: 0.6;
-          pointer-events: none;
-        }
-
-        .glow.one {
-          top: 72px;
-          left: -24px;
-          width: 240px;
-          height: 240px;
-          background: rgba(59, 130, 246, 0.32);
-        }
-
-        .glow.two {
-          top: 210px;
-          right: -60px;
-          width: 320px;
-          height: 320px;
-          background: rgba(168, 85, 247, 0.22);
+          background:
+            linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+          background-size: 56px 56px;
+          opacity: 0.22;
+          mask-image: linear-gradient(180deg, #000, transparent 86%);
         }
 
         .frame {
           position: relative;
           width: 100%;
           height: 100%;
-          padding: 46px;
-        }
-
-        .hero {
-          position: relative;
-          min-height: 390px;
-          padding: 34px 34px 30px;
-          border: 1px solid var(--line);
-          border-radius: 34px;
-          background: linear-gradient(180deg, rgba(12, 20, 38, 0.98), rgba(10, 16, 31, 0.88));
-          box-shadow:
-            0 34px 80px rgba(0, 0, 0, 0.42),
-            inset 0 1px 0 rgba(255, 255, 255, 0.06);
-          overflow: hidden;
-        }
-
-        .hero::after {
-          content: "";
-          position: absolute;
-          inset: auto -10% -40% auto;
-          width: 340px;
-          height: 340px;
-          border-radius: 50%;
-          background: radial-gradient(circle, color-mix(in srgb, var(--accent) 60%, transparent), transparent 72%);
-          opacity: 0.65;
-          pointer-events: none;
-        }
-
-        .topline {
+          padding: 72px 64px;
           display: flex;
-          align-items: center;
+          flex-direction: column;
           justify-content: space-between;
-          gap: 20px;
-          margin-bottom: 30px;
         }
 
         .badge {
           display: inline-flex;
+          width: fit-content;
           align-items: center;
-          gap: 10px;
-          padding: 10px 16px;
+          gap: 12px;
+          padding: 14px 20px;
           border-radius: 999px;
-          background: rgba(255, 255, 255, 0.08);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          font-size: 17px;
-          font-weight: 700;
-          letter-spacing: -0.02em;
+          background: rgba(255, 255, 255, 0.10);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          font-size: 22px;
+          font-weight: 800;
+          letter-spacing: -0.03em;
+          backdrop-filter: blur(16px);
         }
 
-        .badge-dot {
-          width: 10px;
-          height: 10px;
+        .badge::before {
+          content: "";
+          width: 13px;
+          height: 13px;
           border-radius: 50%;
           background: var(--accent);
-          box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent);
+          box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 90%, transparent);
         }
 
         .date {
+          margin-top: 22px;
           color: var(--muted);
-          font-size: 17px;
-          font-weight: 600;
+          font-size: 24px;
+          font-weight: 700;
         }
 
-        .headline {
-          max-width: 790px;
+        .visual {
+          position: absolute;
+          right: -70px;
+          top: 230px;
+          width: 460px;
+          height: 460px;
+          border-radius: 44% 56% 54% 46%;
+          background:
+            radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), transparent 0 8px, transparent 9px),
+            conic-gradient(from 210deg, var(--accent), #38bdf8, #a855f7, var(--accent));
+          opacity: 0.42;
+          filter: blur(1px);
+          transform: rotate(-12deg);
+        }
+
+        .main {
+          margin-top: 170px;
+          max-width: 820px;
+        }
+
+        h1 {
           margin: 0;
-          font-size: 62px;
-          line-height: 1.05;
-          letter-spacing: -0.06em;
+          font-size: 86px;
+          line-height: 1.02;
+          letter-spacing: -0.075em;
           word-break: keep-all;
           text-wrap: balance;
+          text-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
         }
 
         .summary {
-          max-width: 760px;
-          margin: 18px 0 0;
-          color: var(--muted);
-          font-size: 24px;
-          line-height: 1.45;
+          max-width: 720px;
+          margin: 34px 0 0;
+          color: rgba(248, 250, 252, 0.86);
+          font-size: 34px;
+          line-height: 1.32;
+          font-weight: 700;
+          letter-spacing: -0.045em;
           word-break: keep-all;
         }
 
-        .stats {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+        .chips {
+          display: flex;
+          flex-wrap: wrap;
           gap: 14px;
-          margin-top: 28px;
+          margin-top: 42px;
+          max-width: 820px;
         }
 
-        .stat {
-          min-height: 116px;
-          padding: 18px 18px 16px;
-          border-radius: 22px;
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.09);
-        }
-
-        .stat-label {
-          color: var(--muted);
-          font-size: 15px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-        }
-
-        .stat-value {
-          margin-top: 12px;
-          font-size: 21px;
-          line-height: 1.35;
-          font-weight: 700;
-          word-break: keep-all;
-        }
-
-        .cards {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 18px;
-          margin-top: 24px;
-        }
-
-        .card {
-          min-height: 238px;
-          padding: 24px 24px 22px;
-          border-radius: 28px;
-          background: var(--panel);
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-        }
-
-        .card:nth-child(odd) {
-          background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(10, 16, 31, 0.88));
-        }
-
-        .card-kicker {
-          display: inline-flex;
-          align-items: center;
-          margin-bottom: 14px;
-          padding: 8px 12px;
+        .chips span {
+          padding: 15px 20px;
           border-radius: 999px;
-          background: rgba(255, 255, 255, 0.08);
-          color: var(--muted);
-          font-size: 14px;
-          font-weight: 700;
-          letter-spacing: 0.02em;
+          background: rgba(255, 255, 255, 0.11);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          color: rgba(248, 250, 252, 0.90);
+          font-size: 24px;
+          font-weight: 800;
+          letter-spacing: -0.04em;
+          backdrop-filter: blur(14px);
         }
 
-        .card h2 {
-          margin: 0;
-          font-size: 30px;
-          line-height: 1.15;
-          letter-spacing: -0.05em;
-        }
-
-        .card p {
-          margin: 12px 0 0;
-          color: rgba(245, 247, 251, 0.82);
-          font-size: 21px;
-          line-height: 1.42;
-          word-break: keep-all;
-        }
-
-        .footer {
+        .bottom {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 16px;
-          margin-top: 18px;
-          padding: 20px 24px;
-          border-radius: 24px;
-          background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(168, 85, 247, 0.16));
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          gap: 24px;
+          padding-top: 34px;
+          border-top: 1px solid rgba(255, 255, 255, 0.16);
         }
 
-        .footer strong {
-          font-size: 24px;
-          line-height: 1.2;
+        .bottom strong {
+          font-size: 28px;
           letter-spacing: -0.04em;
         }
 
-        .footer span {
+        .bottom span {
           color: var(--muted);
-          font-size: 18px;
-          font-weight: 600;
+          font-size: 23px;
+          font-weight: 700;
         }
       </style>
     </head>
     <body>
-      <div class="noise"></div>
-      <div class="glow one"></div>
-      <div class="glow two"></div>
       <main class="frame">
-        <section class="hero">
-          <div class="topline">
-            <div class="badge"><span class="badge-dot"></span>오늘의 이슈 인포그래픽</div>
-            <div class="date">${escapeHtml(poster.dateLabel)}</div>
-          </div>
-          <h1 class="headline">${escapeHtml(poster.headline)}</h1>
+        <section>
+          <div class="badge">오늘의 핵심 이슈</div>
+          <div class="date">${escapeHtml(poster.dateLabel)}</div>
+        </section>
+        <div class="visual"></div>
+        <section class="main">
+          <h1>${escapeHtml(poster.headline)}</h1>
           <p class="summary">${escapeHtml(poster.summary)}</p>
-          <div class="stats">
-            ${poster.cards
-              .slice(0, 3)
-              .map(
-                (card) => `
-                  <div class="stat">
-                    <div class="stat-label">${escapeHtml(card.kicker)}</div>
-                    <div class="stat-value">${escapeHtml(card.title)}</div>
-                  </div>
-                `
-              )
-              .join("")}
-          </div>
+          <div class="chips">${chipsHtml}</div>
         </section>
-
-        <section class="cards">
-          ${cardsHtml}
-        </section>
-
-        <section class="footer">
+        <section class="bottom">
           <strong>${escapeHtml(poster.footer)}</strong>
-          <span>기사 본문에서 핵심만 추려 모바일에서 바로 보이도록 설계</span>
+          <span>Content Automation Agent</span>
         </section>
       </main>
     </body>
   </html>`;
+}
+
+function buildSearchHook(issue: string, title: string, points: string[]) {
+  const joined = [issue, title, ...points].join(" ");
+  if (/경우의\s*수|순위|조\s*3위|진출/.test(joined)) return "현재 순위와 남은 조건을 한눈에 확인";
+  if (/예매|티켓|공연|콘서트|월드투어/.test(joined)) return "일정·예매·관전 포인트를 빠르게 정리";
+  if (/가격|출시|업데이트|보안|기능/.test(joined)) return "바뀐 내용과 확인할 점을 쉽게 정리";
+  if (/주가|실적|반도체|증시|환율/.test(joined)) return "시장 반응과 다음 변수를 핵심만 정리";
+  return points[0] ? trimText(points[0], 46) : "검색이 몰리는 이유와 다음 흐름 정리";
+}
+
+function buildKeywordChips(issue: string, title: string, points: string[]) {
+  const source = [issue, title, ...points.slice(0, 3)].join(" ");
+  const candidates = [
+    /월드컵|축구|경기|32강/.test(source) ? "스포츠" : "",
+    /예매|공연|콘서트|방송|드라마|아이돌/.test(source) ? "엔터" : "",
+    /주가|증시|실적|반도체|경제|환율/.test(source) ? "경제" : "",
+    /정책|정부|지원금|규제|발표/.test(source) ? "정책" : "",
+    /출시|업데이트|AI|보안|갤럭시|기술/.test(source) ? "테크" : "",
+    /경우의\s*수|순위|결과/.test(source) ? "경우의 수" : "",
+    /일정|날짜|오늘|내일/.test(source) ? "일정 체크" : "",
+    "핵심 요약"
+  ].filter(Boolean);
+
+  return [...new Set(candidates)].slice(0, 4);
 }
 
 type PosterCard = {

@@ -1,14 +1,21 @@
 node_modules
 .next
+.next-*
 out
 .env
 .env*.local
 .auto-issue-scheduler
 .server-logs
+.debug
 .coupang-partners-browser
 .naver-browser
 .naver-browser-fallback
+.naver-browser-publish
 .tistory-browser
+.auth
+.blogger-backups
+social-state.json
+instagram-state.json
 blog-images
 naver-*.html
 search-coupang-*.html
@@ -27,3 +34,13 @@ prisma/dev.db
 prisma/dev.db-journal
 prisma/dev.db-shm
 prisma/dev.db-wal
+
+# Local migration state and generated source captures
+blogger-migration-state.json
+blogger-migration-state.json.tmp
+
+# Local agent notes, experiments, and nested workspaces
+hermes-notes
+nvidia-agent-harness
+nvidia-nat-harness
+officeWorkspace

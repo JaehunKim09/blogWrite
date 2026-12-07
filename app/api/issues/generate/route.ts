@@ -11,6 +11,15 @@ type IssueGenerateRequest = {
   avoid?: string;
 };
 
+type IssueCandidate = {
+  issue: string;
+  searchIntent: string;
+  nextDayHook: string;
+  clickReason: string;
+  riskNote: string;
+  score: number;
+};
+
 type TokenUsage = {
   input_tokens?: number;
   output_tokens?: number;
@@ -144,37 +153,50 @@ function parseJsonPayload(text: string) {
   );
 
   const payload = JSON.parse(cleaned) as Partial<{
+    candidates: IssueCandidate[];
     selectedIssue: string;
     reason: string;
     naverTitle: string;
     naverPost: string;
-    tistoryTitle: string;
-    tistoryPost: string;
-    bloggerLabels: string[];
   }>;
 
-  const requiredKeys = ["selectedIssue", "reason", "naverTitle", "naverPost", "tistoryTitle", "tistoryPost"] as const;
+  const requiredStringKeys = ["selectedIssue", "reason", "naverTitle", "naverPost"] as const;
 
-  for (const key of requiredKeys) {
+  for (const key of requiredStringKeys) {
     if (typeof payload[key] !== "string" || !payload[key]?.trim()) {
       throw new Error(`Missing JSON field: ${key}`);
     }
   }
 
-  if (!Array.isArray(payload.bloggerLabels)) {
-    throw new Error("Missing JSON field: bloggerLabels");
+  if (!Array.isArray(payload.candidates)) {
+    throw new Error("Missing JSON field: candidates");
   }
 
-  const bloggerLabels = [...new Set(payload.bloggerLabels.map((label) => String(label).replace(/^#/, "").trim()).filter(Boolean))].slice(0, 7);
+  const candidates = Array.isArray(payload.candidates)
+    ? payload.candidates
+        .map((candidate) => ({
+          issue: String(candidate?.issue ?? "").trim(),
+          searchIntent: String(candidate?.searchIntent ?? "").trim(),
+          nextDayHook: String(candidate?.nextDayHook ?? "").trim(),
+          clickReason: String(candidate?.clickReason ?? "").trim(),
+          riskNote: String(candidate?.riskNote ?? "").trim(),
+          score: Number(candidate?.score ?? 0)
+        }))
+        .filter((candidate) => candidate.issue && Number.isFinite(candidate.score))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8)
+    : [];
+
+  if (!candidates.length) {
+    throw new Error("Missing JSON field: candidates");
+  }
 
   return {
+    candidates,
     selectedIssue: payload.selectedIssue as string,
     reason: payload.reason as string,
     naverTitle: payload.naverTitle as string,
-    naverPost: payload.naverPost as string,
-    tistoryTitle: payload.tistoryTitle as string,
-    tistoryPost: payload.tistoryPost as string,
-    bloggerLabels
+    naverPost: payload.naverPost as string
   };
 }
 
@@ -312,15 +334,17 @@ export async function POST(request: Request) {
     `Topics to avoid: ${body.avoid?.trim() || "none"}`,
     "",
     "Task:",
-    "1. Search the web for Korean issues, news, entertainment, policy, economy, tech, lifestyle, and social topics that were actively discussed on the target date.",
-    "2. Choose one issue that already has meaningful attention today and is likely to keep search demand tomorrow.",
-    "3. Do not choose harmful speculation, graphic crime, private-person gossip, or unverified rumors.",
-    "4. Prefer issues with a clear next-day hook, such as scheduled announcements, follow-up reactions, policy/business impact, market movement, broadcast/event continuation, or unresolved public questions.",
-    "5. Write one original Korean Naver Blog post and one original English Blogger post about the selected issue.",
-    "6. Do not claim that tomorrow's events are confirmed unless they are already scheduled or officially announced. Frame uncertain points as outlook, expected follow-up, or things to watch.",
+    "1. Search the web for Korean issues, news, entertainment, sports, policy, economy, tech, lifestyle, and social topics that were actively discussed on the target date.",
+    "2. Build 5 to 8 candidate issues before writing. Each candidate must have a clear search intent, named entities, next-day hook, click reason, risk note, and 0-100 score.",
+    "3. Score candidates with this rubric: search intent 30, click curiosity 25, next-day/ongoing demand 20, factual safety 15, content depth 10.",
+    "4. Prefer topics people actively search with concrete phrases: 경우의 수, 일정, 순위, 결과, 예매, 가격, 출시일, 출연진, 정책 변화, 업데이트, 경기, 공연, 방송, 주가, 실적.",
+    "5. Reject weak topics that are generic, already finished with no follow-up, lack a named entity, or cannot support a useful blog post.",
+    "6. Do not choose harmful speculation, graphic crime, private-person gossip, or unverified rumors.",
+    "7. Choose the highest-scoring safe issue and write one original Korean Naver Blog post about it.",
+    "8. Do not claim that tomorrow's events are confirmed unless they are already scheduled or officially announced. Frame uncertain points as outlook, expected follow-up, or things to watch.",
     "",
     "Blog-writer issues style:",
-    "- Combine informational SEO structure, Blogger search-oriented organization, and a natural Naver Blog tone.",
+    "- Combine informational SEO structure with a natural Naver Blog tone.",
     "- Answer why the issue is being searched within the first 3 to 5 sentences.",
     "- Structure the post around: what happened, background, key points, public reaction or impact, what to watch next, FAQ, and closing summary.",
     "- Clearly separate confirmed facts, reported claims, and interpretation.",
@@ -341,25 +365,7 @@ export async function POST(request: Request) {
     "- Use web research only internally for fact checking.",
     "- Add 8 to 15 relevant hashtags at the end without a heading.",
     "",
-    "Blogger version rules:",
-    "- Write the title, body, section headings, and FAQ entirely in natural English.",
-    "- Adapt Korean names, institutions, policies, and cultural context with short explanations for international readers.",
-    "- More search-oriented and structured than the Naver version.",
-    "- Include background, key points, why it matters, and what to watch next.",
-    "- Prioritize Google and Blogger search visibility with precise headings and direct answers.",
-    "- About 1000 to 1600 English words.",
-    "- Use short English paragraphs.",
-    "- Use clear headings and short paragraphs.",
-    "- Start with a 3-line quick summary block.",
-    "- Use clear English section headings instead of Korean check-marker labels.",
-    "- Do not use Markdown bold syntax with **.",
-    "- No source links, citations, media names, article names, reference section, or phrases like 'according to'.",
-    "- Use web research only internally for fact checking.",
-    "- Do not add hashtags or a hashtag block to the Blogger post body.",
-    "- Return 4 to 7 reusable English Blogger labels in bloggerLabels. Use a consistent taxonomy: topic category, named entity, region when relevant, and search intent. Avoid one-off generic labels.",
-    "- If the input contains URLs for relevant existing Blogger posts, add 2 to 3 direct contextual internal links. Never invent URLs.",
-    "",
-    "Formatting rules for both posts:",
+    "Formatting rules:",
     "- Do not include any source URL.",
     "- Do not include a section titled 출처, 참고자료, 참고한 자료, Sources, References, or Related links.",
     "- Do not write a heading like 해시태그, Hashtags, or Tags before hashtags.",
@@ -368,7 +374,8 @@ export async function POST(request: Request) {
     "- Keep the final post readable on mobile.",
     "",
     "Return strict JSON only with these keys:",
-    "selectedIssue, reason, naverTitle, naverPost, tistoryTitle, tistoryPost, bloggerLabels"
+    "candidates, selectedIssue, reason, naverTitle, naverPost",
+    "candidates must be an array of objects: { issue, searchIntent, nextDayHook, clickReason, riskNote, score }."
   ].join("\n");
 
   let aiResponse: Response;
@@ -386,7 +393,7 @@ export async function POST(request: Request) {
         tools: [{ type: "web_search" }],
         tool_choice: "auto",
         instructions:
-          "You are a Korean trend editor and blog strategist. Use web search to identify today's Korean issues that are likely to keep search demand tomorrow. Write original blog posts without copying news text. Clearly separate confirmed facts from outlook. Avoid unverified claims and do not include source URLs in the final posts.",
+          "You are a Korean trend editor and SEO blog strategist. Use web search to find multiple candidate issues, score them for search demand and click curiosity, then select the strongest safe topic. Write original blog posts without copying news text. Clearly separate confirmed facts from outlook. Avoid unverified claims and do not include source URLs in the final posts.",
         input: prompt,
         max_output_tokens: 6500
       })
@@ -424,16 +431,13 @@ export async function POST(request: Request) {
     const coupangKeyword = pickCoupangKeyword([body.focus, payload.selectedIssue, payload.naverTitle]);
     const affiliateBlock = await createCoupangAffiliateBlock(coupangKeyword).catch(() => "");
     const naverPost = appendAffiliateBlock(emphasizePost(cleanPost(payload.naverPost)), affiliateBlock);
-    const tistoryPost = cleanPost(payload.tistoryPost);
     const issueMode = "today-forward";
     const savedMarkdown = await saveIssueMarkdown({
+      candidates: payload.candidates,
       selectedIssue: payload.selectedIssue,
       reason: payload.reason,
       naverTitle: payload.naverTitle,
       naverPost,
-      tistoryTitle: payload.tistoryTitle,
-      tistoryPost,
-      bloggerLabels: payload.bloggerLabels,
       targetDate,
       issueMode
     });
@@ -441,7 +445,6 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ...payload,
       naverPost,
-      tistoryPost,
       targetDate,
       issueMode,
       ...savedMarkdown,
@@ -460,23 +463,19 @@ function appendAffiliateBlock(post: string, affiliateBlock: string) {
 }
 
 async function saveIssueMarkdown({
+  candidates,
   selectedIssue,
   reason,
   naverTitle,
   naverPost,
-  tistoryTitle,
-  tistoryPost,
-  bloggerLabels,
   targetDate,
   issueMode
 }: {
+  candidates: IssueCandidate[];
   selectedIssue: string;
   reason: string;
   naverTitle: string;
   naverPost: string;
-  tistoryTitle: string;
-  tistoryPost: string;
-  bloggerLabels: string[];
   targetDate: string;
   issueMode: string;
 }) {
@@ -494,10 +493,14 @@ async function saveIssueMarkdown({
     `createdAt: ${timestamp.stamp}`,
     `selectedIssue: ${JSON.stringify(selectedIssue)}`,
     `reason: ${JSON.stringify(reason)}`,
-    `bloggerLabels: ${JSON.stringify(bloggerLabels)}`,
+    `candidates: ${JSON.stringify(candidates)}`,
     "---",
     "",
     "# 생성된 이슈 글",
+    "",
+    "## 후보 이슈 점수표",
+    "",
+    ...candidates.map((candidate, index) => `${index + 1}. ${candidate.issue} (${candidate.score}) - ${candidate.clickReason}`),
     "",
     "## 선택 이슈",
     "",
@@ -514,14 +517,6 @@ async function saveIssueMarkdown({
     "## 네이버 본문",
     "",
     naverPost,
-    "",
-    "## Blogger 제목",
-    "",
-    tistoryTitle,
-    "",
-    "## Blogger 본문",
-    "",
-    tistoryPost,
     ""
   ].join("\n");
 

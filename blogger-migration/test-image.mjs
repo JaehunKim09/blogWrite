@@ -1,0 +1,3 @@
+const src='https://mblogthumb-phinf.pstatic.net/MjAyMTAyMThfMjYw/MDAxNjEzNjQxNzA0MDMy.C5WGnfRCPjYDCMFlUhdO-Xv0ytuDeGS1Tky_iLIPjrEg.vPyjniu-G-7klLFXFTwwv0ycaJr9QjE3dfeW8h-50Hkg.JPEG.kknuhet/KakaoTalk_20210218_182918214_20.jpg';
+const urls=[src,src+'?type=w800',src+'?type=w1200',src.replace('mblogthumb-phinf','blogfiles')+'?type=w800',src.replace('mblogthumb-phinf.pstatic.net','postfiles.pstatic.net')+'?type=w800',src.replace('https://mblogthumb-phinf.pstatic.net','https://mblogthumb-phinf.pstatic.net')];
+for(const u of urls){const r=await fetch(u,{headers:{'User-Agent':'Mozilla/5.0','Referer':'https://m.blog.naver.com/kknuhet/222248225314'}}); console.log(r.status,r.headers.get('content-type'),u, r.headers.get('location'));}
